@@ -1,0 +1,66 @@
+Escudos do simulador do Brasileirão 2027
+
+Flamengo (flamengo.png) · https://www.futbox.com/pt/flamengo · https://www.futbox.com/img/v1/793/669/e64/b87/4a5a133f7080c3663c4c_zoom.png
+Palmeiras (palmeiras.png) · https://www.futbox.com/pt/palmeiras · https://www.futbox.com/img/v1/c73/557/914/a19/306fcb368bc7392cd288_zoom.png
+Cruzeiro (cruzeiro.png) · https://www.futbox.com/pt/cruzeiro · https://www.futbox.com/img/v1/197/e17/f82/016/f9f11eb748f9430cbe7a_zoom.png
+Fluminense (fluminense.png) · https://www.futbox.com/pt/fluminense · https://www.futbox.com/img/v1/2cb/4ad/c93/642/525380801738593e3ed7_zoom.png
+Athletico-PR (atletico-pr.png) · https://www.futbox.com/pt/atletico-pr · https://www.futbox.com/img/v1/d74/377/2d5/173/7fb887d7bc9bfb198c1e_zoom.png
+Bahia (bahia.png) · https://www.futbox.com/pt/bahia · https://www.futbox.com/img/v1/33e/ae0/fcf/926/9dee89526e66e1030bfb_zoom.png
+Santos (santos.png) · https://www.futbox.com/pt/santos · https://www.futbox.com/img/v1/fa3/99a/357/0f0/560cd4a8858830250ea5_zoom.png
+Atlético-MG (atletico-mg.png) · https://www.futbox.com/pt/atletico-mg · https://www.futbox.com/img/v1/eb8/093/d9c/88b/adc54c8ea86a4e37f933_zoom.png
+Red Bull Bragantino (bragantino.png) · https://pt.wikipedia.org/wiki/Red_Bull_Bragantino · https://upload.wikimedia.org/wikipedia/commons/4/45/Red_Bull_Bragantino_-_Bragan%C3%A7a_Paulista-SP.png
+Vasco (vasco.png) · https://www.futbox.com/pt/vasco · https://www.futbox.com/img/v1/726/cc3/b58/687/937b4674a11d4ec6e293_zoom.png
+Corinthians (corinthians.png) · https://www.futbox.com/pt/corinthians · https://www.futbox.com/img/v1/cde/ce4/1f1/732/c3d4b7a087802f7fa4af_zoom.png
+São Paulo (sao-paulo.png) · https://www.futbox.com/pt/sao-paulo · https://www.futbox.com/img/v1/e78/1fa/e3c/532/e08222ee954d4411ff3b_zoom.png
+Botafogo (botafogo.png) · https://www.futbox.com/pt/botafogo · https://www.futbox.com/img/v1/8ea/536/e9f/b6a/a5bd5b2b479bf4017d1f_zoom.png
+Coritiba (coritiba.png) · https://www.futbox.com/pt/coritiba · https://www.futbox.com/img/v1/7b8/b85/348/e5f/63aec1a88553acb109e2_zoom.png
+Vitória (vitoria.png) · https://www.futbox.com/pt/vitoria · https://www.futbox.com/img/v1/139/194/004/925/c92f461be35227af4311_zoom.png
+Mirassol (mirassol.png) · https://pt.wikipedia.org/wiki/Mirassol_Futebol_Clube · https://upload.wikimedia.org/wikipedia/commons/f/fd/Mirassol_Futebol_Clube_logo_%283_stars%29.png
+Novorizontino (novorizontino.svg) · https://pt.wikipedia.org/wiki/Gr%C3%AAmio_Novorizontino · https://upload.wikimedia.org/wikipedia/commons/1/1b/Gr%C3%AAmio_Novorizontino.svg
+Juventude (juventude.svg) · https://pt.wikipedia.org/wiki/Esporte_Clube_Juventude · https://upload.wikimedia.org/wikipedia/commons/2/2d/Esporte_Clube_Juventude_logo.svg
+Vila Nova (vila-nova.png) · https://www.futbox.com/pt/vila-nova · https://www.futbox.com/img/v1/854/97e/10b/f8a/1ffc73cea3df9e5b6e0d_zoom.png
+Criciúma (criciuma.png) · https://www.futbox.com/pt/criciuma · https://www.futbox.com/img/v1/05d/09a/eb2/625/dadc50945b01aaff8948_zoom.png
+CRB (crb.png) · https://www.futbox.com/pt/crb · https://www.futbox.com/img/v1/ccd/cb1/30c/50f/e37d583ad7d9eccfcc6f_zoom.png
+Goiás (goias.png) · https://www.futbox.com/pt/goias · https://www.futbox.com/img/v1/667/90b/2f3/4f5/99bd9924764080b987d7_zoom.png
+Sport (sport.png) · https://www.futbox.com/pt/sport · https://www.futbox.com/img/v1/943/17e/865/d07/a70f685579c1c60fd482_zoom.png
+Operário-PR (operario-pr.svg) · https://pt.wikipedia.org/wiki/Oper%C3%A1rio_Ferrovi%C3%A1rio_Esporte_Clube · https://upload.wikimedia.org/wikipedia/commons/f/f0/Oper%C3%A1rio_Ferrovi%C3%A1rio_Esporte_Clube_logo.svg
+São Bernardo (sao-bernardo.png) · https://pt.wikipedia.org/wiki/S%C3%A3o_Bernardo_Futebol_Clube · https://upload.wikimedia.org/wikipedia/commons/8/88/S%C3%A3o_Bernardo_FC_2020_crest.png
+Botafogo-SP (botafogo-sp.svg) · https://pt.wikipedia.org/wiki/Botafogo_Futebol_Clube_%28Ribeir%C3%A3o_Preto%29 · https://upload.wikimedia.org/wikipedia/commons/3/3e/Botafogo_Futebol_Clube.svg
+Athletic (athletic.svg) · https://pt.wikipedia.org/wiki/Athletic_Club_%28Minas_Gerais%29 · https://upload.wikimedia.org/wikipedia/commons/f/f8/Athletic_Club_%28Minas_Gerais%29.svg
+Cuiabá (cuiaba.svg) · https://pt.wikipedia.org/wiki/Cuiab%C3%A1_Esporte_Clube · https://upload.wikimedia.org/wikipedia/commons/9/96/Cuiab%C3%A1_Esporte_Clube.svg
+Náutico (nautico.png) · https://www.futbox.com/pt/nautico · https://www.futbox.com/img/v1/6bd/ea6/b55/a1a/815d5397479c03bc8c07_zoom.png
+Ceará (ceara.png) · https://www.futbox.com/pt/ceara · https://www.futbox.com/img/v1/da6/fb9/287/6ca/7c141acc276fea021270_zoom.png
+Maringá (maringa.png) · https://pt.wikipedia.org/wiki/Maring%C3%A1_Futebol_Clube_%282010%29 · https://upload.wikimedia.org/wikipedia/commons/b/b0/Escudo_do_Maring%C3%A1_FC_2026.png
+Ferroviária (ferroviaria.svg) · https://pt.wikipedia.org/wiki/Associa%C3%A7%C3%A3o_Ferrovi%C3%A1ria_de_Esportes · https://upload.wikimedia.org/wikipedia/commons/2/20/Associa%C3%A7%C3%A3o_Ferrovi%C3%A1ria_de_Esportes_logo.svg
+Santa Cruz (santa-cruz.png) · https://www.futbox.com/pt/santa-cruz · https://www.futbox.com/img/v1/cbc/0c0/50a/3b2/a069c4e4942f5a99d8f3_zoom.png
+Inter de Limeira (inter-limeira.svg) · https://pt.wikipedia.org/wiki/Associa%C3%A7%C3%A3o_Atl%C3%A9tica_Internacional_%28Limeira%29 · https://upload.wikimedia.org/wikipedia/commons/b/b4/Inter_de_Limeira.svg
+Chapecoense (chapecoense.svg) · https://pt.wikipedia.org/wiki/Associa%C3%A7%C3%A3o_Chapecoense_de_Futebol · https://upload.wikimedia.org/wikipedia/commons/4/4e/Logo_Associa%C3%A7%C3%A3o_Chapecoense_de_Futebol.svg
+Atlético-GO (atletico-goianiense.png) · https://www.futbox.com/pt/atletico-goianiense · https://www.futbox.com/img/v1/3c4/27d/7c3/de3/ac8432548378a183a5f7_zoom.png
+Fortaleza (fortaleza.png) · https://www.futbox.com/pt/fortaleza · https://www.futbox.com/img/v1/91c/afa/48d/4bd/9e51a9d7373c7578a82c_zoom.png
+Remo (remo.png) · https://www.futbox.com/pt/remo · https://www.futbox.com/img/v1/393/ae6/799/779/b2034ddd2ac241de73de_zoom.png
+Internacional (internacional.png) · https://www.futbox.com/pt/internacional · https://www.futbox.com/img/v1/d1b/537/132/7e7/ba1240e045450123ba03_zoom.png
+Grêmio (gremio.png) · https://www.futbox.com/pt/gremio · https://www.futbox.com/img/v1/7b0/1b1/ff1/6e3/d0a64aeb70b88653bd24_zoom.png
+ABC (abc.png) · https://www.futbox.com/pt/abc · https://www.futbox.com/img/v1/465/93c/04e/233/eb9d127fe06e469bf6e3_zoom.png
+América-MG (america-mineiro.png) · https://www.futbox.com/pt/america-mineiro · https://www.futbox.com/img/v1/5bb/478/9f9/a0a/c2f482c914d681be957f_zoom.png
+Amazonas (amazonas.png) · https://pt.wikipedia.org/wiki/Amazonas_Futebol_Clube · https://upload.wikimedia.org/wikipedia/pt/7/74/AmazonasFC.png
+Anápolis (anapolis.png) · https://pt.wikipedia.org/wiki/An%C3%A1polis_Futebol_Clube · https://upload.wikimedia.org/wikipedia/pt/8/85/An%C3%A1polis-GO_%28BRA%29.png
+ASA (asa.png) · https://pt.wikipedia.org/wiki/Agremia%C3%A7%C3%A3o_Sportiva_Arapiraquense · https://upload.wikimedia.org/wikipedia/pt/e/e4/Escudo_ASA.png
+Avaí (avai.png) · https://www.futbox.com/pt/avai · https://www.futbox.com/img/v1/6bf/c00/ce1/82f/31d26c0495f12b8fff86_zoom.png
+Barra (barra.png) · https://pt.wikipedia.org/wiki/Barra_Futebol_Clube_%28Santa_Catarina%29 · https://upload.wikimedia.org/wikipedia/commons/4/40/Barra_FC_2021_crest.png
+Botafogo-PB (botafogo-pb.png) · https://www.futbox.com/pt/botafogo-pb · https://www.futbox.com/img/v1/03a/494/7f9/acb/fd4ab937adfece88fa7a_zoom.png
+Brusque (brusque.svg) · https://pt.wikipedia.org/wiki/Brusque_Futebol_Clube · https://upload.wikimedia.org/wikipedia/commons/b/ba/Brusque_Futebol_Clube_logo.svg
+Caxias (caxias.svg) · https://pt.wikipedia.org/wiki/Sociedade_Esportiva_e_Recreativa_Caxias_do_Sul · https://upload.wikimedia.org/wikipedia/commons/9/92/Escudo_Oficial_da_Sociedade_Esportiva_e_Recreativa_Caxias_do_Sul.svg
+Figueirense (figueirense.png) · https://www.futbox.com/pt/figueirense · https://www.futbox.com/img/v1/6ac/728/175/c6a/17f39cae84aae4a5040a_zoom.png
+Floresta (floresta.png) · https://pt.wikipedia.org/wiki/Floresta_Esporte_Clube · https://upload.wikimedia.org/wikipedia/pt/8/86/Floresta_Esporte_Clube.png
+Gama (gama.png) · https://www.futbox.com/pt/gama · https://www.futbox.com/img/v1/6e5/363/9d6/79e/777683b4157d384e37d6_zoom.png
+Goiatuba (goiatuba.png) · https://pt.wikipedia.org/wiki/Goiatuba_Esporte_Clube · https://upload.wikimedia.org/wikipedia/pt/e/ed/Goiatuba_Esporte_Clube_logo.png
+Guarani (guarani.png) · https://www.futbox.com/pt/guarani · https://www.futbox.com/img/v1/4ba/d11/7a7/b9e/d25dc40d87158fe3466e_zoom.png
+Ituano (ituano.svg) · https://pt.wikipedia.org/wiki/Ituano_Futebol_Clube · https://upload.wikimedia.org/wikipedia/commons/5/5d/Ituano_Futebol_Clube_logo.svg
+Londrina (londrina.png) · https://pt.wikipedia.org/wiki/Londrina_Esporte_Clube · https://upload.wikimedia.org/wikipedia/pt/9/96/Londrina_EC.png
+Maranhão (maranhao.png) · https://pt.wikipedia.org/wiki/Maranh%C3%A3o_Atl%C3%A9tico_Clube · https://upload.wikimedia.org/wikipedia/pt/6/6d/Maranh%C3%A3o_Atl%C3%A9tico_Clube.png
+Nacional-AM (nacional-am.png) · https://www.futbox.com/pt/nacional-am · https://www.futbox.com/img/v1/3ce/985/2fb/cec/2166bf86d508edfbe32c_zoom.png
+Paysandu (paysandu.png) · https://www.futbox.com/pt/paysandu · https://www.futbox.com/img/v1/e5a/a9a/67b/71b/c4f68e0261ae9e994573_zoom.png
+Ponte Preta (ponte-preta.png) · https://www.futbox.com/pt/ponte-preta · https://www.futbox.com/img/v1/7b6/3c0/e47/e84/7d5275af10828a70c05a_zoom.png
+Uberlândia (uberlandia.svg) · https://pt.wikipedia.org/wiki/Uberl%C3%A2ndia_Esporte_Clube · https://upload.wikimedia.org/wikipedia/commons/d/d0/Uberl%C3%A2ndia_Esporte_Clube_logo.svg
+Volta Redonda (volta-redonda.svg) · https://pt.wikipedia.org/wiki/Volta_Redonda_Futebol_Clube · https://upload.wikimedia.org/wikipedia/commons/0/08/Volta_Redonda_Futebol_Clube.svg
+Ypiranga-RS (ypiranga.png) · https://pt.wikipedia.org/wiki/Ypiranga_Futebol_Clube_%28Erechim%29 · https://upload.wikimedia.org/wikipedia/commons/1/14/Ypiranga_Futebol_Clube.png
