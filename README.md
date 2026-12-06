@@ -1,62 +1,81 @@
-# Brasileirão2027
+# ⚽ Brasileirão2027 — Simulador
 
-Simulador fictício das Séries A, B e C do Campeonato Brasileiro de 2027. Escolha uma divisão, preencha os placares e acompanhe a classificação em tempo real. As Séries A e B têm 20 clubes e 38 rodadas cada. A Série C tem 24 clubes e três fases.
+![Status](https://img.shields.io/badge/Status-Em%20desenvolvimento-yellow)
+![Temporada](https://img.shields.io/badge/Temporada-2027-green)
+![Deploy](https://img.shields.io/badge/Deploy-Render-46E3B7)
 
-**[Jogar a versão atual](https://simulador-brasileirao-2027.lonsinhofilho.chatgpt.site/)** · [Site no Render](https://simuladorbrasileir-o2027.onrender.com)
+## 📖 Sobre o projeto
 
-## Como jogar
+O **Brasileirão2027** é um simulador interativo do Campeonato Brasileiro de Futebol, desenvolvido para proporcionar aos usuários a possibilidade de simular resultados, acompanhar classificações e criar diferentes cenários para a temporada de 2027.
 
-1. Clique em **Brasileirão2027**, **SérieB2027** ou **SérieC2027** no topo para escolher a divisão.
-2. Use as setas ao lado do número da rodada para navegar entre as rodadas.
-3. Digite os gols do mandante e do visitante. A classificação é recalculada assim que os dois campos forem preenchidos.
-4. Pressione **Enter** no segundo campo para ir ao próximo jogo. No último confronto, o atalho avança para a próxima rodada quando ela estiver disponível.
+O projeto contempla as três primeiras divisões do futebol brasileiro, respeitando as particularidades dos respectivos formatos de disputa e permitindo uma experiência dinâmica, intuitiva e personalizada.
 
-A tabela mostra o aproveitamento em **%** e os resultados dos **Últimos 3** jogos concluídos.
+## 🌐 Acesse o simulador
 
-Cada divisão mantém seus próprios placares enquanto a página estiver aberta. **Limpar rodada** apaga os placares da rodada exibida e **Limpar tudo** pede confirmação e reinicia a divisão selecionada. Recarregar a página reinicia a simulação.
+[**Simular Brasileirão 2027**](https://simuladorbrasileir-o2027.onrender.com/)
 
-## Série A
+## 🏆 Competições disponíveis
 
-O calendário tem 380 partidas. O returno espelha o primeiro turno com os mandos invertidos. Vitória × Corinthians está na 10ª rodada e Corinthians × Vitória na 29ª. Na 38ª rodada, os dez jogos começam juntos em 12 de dezembro de 2027, às 16h de Brasília.
+| Competição | Clubes | Formato |
+|---|---:|---|
+| Série A | 20 | 38 rodadas de pontos corridos |
+| Série B | 20 | 38 rodadas de pontos corridos + playoffs |
+| Série C | 24 | Primeira fase, quadrangulares e final |
 
-A tabela destaca as vagas na Libertadores, na Pré-Libertadores e na Sul-Americana, além da zona de rebaixamento.
+Ao todo, o simulador reúne 64 clubes do futebol brasileiro.
 
-## Série B e playoffs
+## ⚙️ Funcionalidades
 
-O returno repete os confrontos do primeiro turno na mesma ordem, com os mandos invertidos. Cada clube joga 19 vezes em casa e 19 fora. No calendário fictício, cada rodada tem dois jogos na quarta, um na quinta, dois na sexta, três no sábado e dois no domingo.
+- Simulação personalizada dos resultados das partidas;
+- Atualização automática da classificação em tempo real;
+- Indicadores de subida e descida na classificação;
+- Cálculo automático do aproveitamento das equipes;
+- Indicadores de desempenho nos últimos três jogos;
+- Navegação entre rodadas e divisões;
+- Identificação das zonas de classificação, acesso e rebaixamento;
+- Simulação dos playoffs da Série B;
+- Simulação dos quadrangulares e da final da Série C;
+- Identificação dos classificados, campeões e vice-campeões nas fases decisivas;
+- Escudos dos clubes brasileiros;
+- Atalhos de teclado para preenchimento dos placares;
+- Opções para limpar uma rodada ou toda a simulação;
+- Alternância entre os modos claro e escuro.
 
-Os dois primeiros sobem diretamente e os quatro últimos são rebaixados. Ao completar os 380 placares da fase regular, a seta de avanço da 38ª rodada abre os **Playoffs**.
+## 🎨 Interface e experiência do usuário
 
-- **3º × 6º** e **4º × 5º**, com ida e volta.
-- O 3º e o 4º disputam a volta em casa e avançam em caso de empate no placar agregado.
-- Os dois vencedores garantem as vagas restantes na Série A de 2028.
+O simulador possui uma interface minimalista, inspirada no conceito de Glassmorphism, com uma identidade visual que valoriza as cores do futebol brasileiro.
 
-## Série C
+A organização dos elementos prioriza a praticidade, a legibilidade e a facilidade de navegação, permitindo acompanhar os resultados e a classificação simultaneamente.
 
-A primeira fase tem 23 rodadas em turno único. Os oito primeiros avançam aos quadrangulares e os dois últimos caem. Nos quadrangulares, os dois primeiros de cada grupo sobem, e os líderes disputam a final em ida e volta. Um empate no agregado da final é decidido nos pênaltis.
+## 🎯 Objetivos do projeto
 
-## Executar localmente
+- Aplicar conhecimentos de programação e desenvolvimento web;
+- Desenvolver algoritmos de classificação esportiva;
+- Trabalhar com sistemas dinâmicos de atualização de dados;
+- Reproduzir diferentes formatos de competições futebolísticas;
+- Proporcionar uma experiência interativa aos fãs do futebol brasileiro;
+- Aprimorar conhecimentos de design e experiência do usuário.
 
-Abra `dist/index.html` no navegador. O simulador usa HTML, CSS e JavaScript e roda sem instalar dependências. A interface tem modos claro e escuro e se adapta a telas de celular.
+## 🚀 Hospedagem
 
-```text
-dist/
-├── index.html
-├── simulator.css
-├── serie-a.js
-├── serie-c.js
-├── favicon.png
-├── silon-filho.png
-├── manrope-600.woff2
-└── escudos/
-```
+O projeto está hospedado na plataforma Render e pode ser acessado gratuitamente, diretamente pelo navegador, sem necessidade de instalação.
 
-## Publicar no Render
+## 📌 Aviso
 
-1. Substitua a pasta `dist` e o `README.md` na raiz do repositório no GitHub. Use a pasta `dist` do ZIP como um todo para remover os arquivos antigos.
-2. Conecte o repositório a um **Static Site** no Render ou atualize a branch conectada ao site existente.
-3. Configure **Publish Directory** como `dist` e deixe **Build Command** em branco.
+Este é um projeto independente, desenvolvido para fins educacionais, recreativos e de simulação esportiva.
 
-## Créditos
+O simulador não possui vínculo oficial com a Confederação Brasileira de Futebol (CBF), com os clubes participantes ou com qualquer entidade organizadora das competições.
 
-Projeto de [Silon Filho](https://github.com/silonfilho). Escudos consultados no [Futbox](https://www.futbox.com/pt/clubes#!conmebol/brasil) e na Wikipédia. As fontes por clube estão em `dist/escudos/fontes.txt`.
+Os participantes, calendários e formatos de disputa poderão sofrer alterações conforme as definições oficiais da temporada de 2027.
+
+Os escudos e demais identidades visuais dos clubes pertencem aos seus respectivos titulares.
+
+## 👨‍💻 Autor
+
+**Silon Rodrigues da Silva Filho**
+
+GitHub: [@silonfilho](https://github.com/silonfilho)
+
+---
+
+**Desenvolvido por Silon Filho — Unindo futebol, programação e tecnologia.**
