@@ -131,7 +131,7 @@ function rowsC(rows,stage,calendar,scores) {
   return rows.map((row,i)=>{
     const [name]=clubsC[row.id];
     const color=stage==='group'?(i<2?'next':'none'):i<8?'lib':i>=22?'drop':'none';
-    return '<tr><td class="pos" style="--zone:var(--'+color+')">'+(i+1)+'</td><th scope="row">'+name+positionMovement(previous.get(row.id),i+1)+'</th>'+['p','j','v','sg'].map(key=>'<td>'+row[key]+'</td>').join('')+percentageCell(row)+formCell(row.form)+'</tr>';
+    return '<tr data-id="'+row.id+'"><td class="pos" style="--zone:var(--'+color+')">'+(i+1)+'</td><th scope="row">'+name+positionMovement(previous.get(row.id),i+1)+'</th>'+['p','j','v','sg'].map(key=>'<td>'+row[key]+'</td>').join('')+percentageCell(row)+formCell(row.form)+'</tr>';
   }).join('');
 }
 function crestC(id,width,height) {

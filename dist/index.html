@@ -156,7 +156,7 @@ function drawTable() {
   $('table').innerHTML = rows.map((r,k) => {
     const [,color,zoneLabel] = zone(k+1);
     const label = promoted.includes(r.id) ? 'Acesso pelo playoff' : zoneLabel;
-    return '<tr><td class="pos" style="--zone:var(--'+color+')" title="'+label+'">'+(k+1)+'</td><th scope="row">'+r.name+positionMovement(previous.get(r.id),k+1)+'</th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
+    return '<tr data-id="'+r.id+'"><td class="pos" style="--zone:var(--'+color+')" title="'+label+'">'+(k+1)+'</td><th scope="row">'+r.name+positionMovement(previous.get(r.id),k+1)+'</th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
   }).join('');
 }
 const weekdayNames = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -295,11 +295,31 @@ function fixtureMarkup(home,away,match,score,{datetime,phase},teamList,crestFor,
   const weekday = weekdayNames[new Date(date).getUTCDay()];
   const formattedDate = date.split('-').reverse().join('/');
   const time = datetime.length > 10 ? datetime.slice(11,16) : 'A definir';
-  return '<div class="fixture"><time class="fixture-date" datetime="'+datetime+'"><span>'+weekday.toUpperCase()+
+  return '<div class="fixture" data-home="'+home+'" data-away="'+away+'"><time class="fixture-date" datetime="'+datetime+'"><span>'+weekday.toUpperCase()+
     '</span><span>'+formattedDate+'</span><span>'+time+'</span></time>'+
     clubMarkup(home,true)+field(home,0)+'<span class="versus" aria-hidden="true">x</span>'+field(away,1)+clubMarkup(away,false)+
     (phase?'<span class="fixture-phase">'+phase+'</span>':'')+'</div>';
 }
+// Destaca na classificação os dois clubes do jogo que está sob o mouse ou em edição.
+let highlighted = [];
+function applyHighlight() {
+  $('table').querySelectorAll('tr[data-id]').forEach(row =>
+    row.classList.toggle('is-playing', highlighted.includes(row.dataset.id)));
+}
+function highlightFixture(fixture) {
+  const next = fixture ? [fixture.dataset.home, fixture.dataset.away] : [];
+  if (next.join() === highlighted.join()) return;
+  highlighted = next;
+  applyHighlight();
+}
+const focusedFixture = () => document.activeElement?.closest?.('#fixtures .fixture') ?? null;
+$('fixtures').addEventListener('mouseover', event => highlightFixture(event.target.closest('.fixture') ?? focusedFixture()));
+$('fixtures').addEventListener('mouseleave', () => highlightFixture(focusedFixture()));
+$('fixtures').addEventListener('focusin', event => highlightFixture(event.target.closest('.fixture')));
+$('fixtures').addEventListener('focusout', event => {
+  if (!event.relatedTarget?.closest?.('#fixtures .fixture')) highlightFixture(null);
+});
+new MutationObserver(applyHighlight).observe($('table'), {childList: true});
 function render() {
   const i=state.round;
   const playoffs=inPlayoffs();
