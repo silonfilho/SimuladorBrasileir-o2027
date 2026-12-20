@@ -294,7 +294,7 @@ function fixtureMarkup(home,away,match,score,{datetime,phase},teamList,crestFor,
   const date = datetime.slice(0,10);
   const weekday = weekdayNames[new Date(date).getUTCDay()];
   const formattedDate = date.split('-').reverse().join('/');
-  const time = datetime.slice(11,16);
+  const time = datetime.length > 10 ? datetime.slice(11,16) : 'A definir';
   return '<div class="fixture"><time class="fixture-date" datetime="'+datetime+'"><span>'+weekday.toUpperCase()+
     '</span><span>'+formattedDate+'</span><span>'+time+'</span></time>'+
     clubMarkup(home,true)+field(home,0)+'<span class="versus" aria-hidden="true">x</span>'+field(away,1)+clubMarkup(away,false)+
