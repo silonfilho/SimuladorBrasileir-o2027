@@ -125,13 +125,10 @@ function currentC(data) {
 }
 function capC(data) {return data.finalSchedule?29:data.groupSchedule?28:22;}
 function rowsC(rows,stage,calendar,scores) {
-  const previous = previousPositions(calendar,scores,roundLimit =>
-    tableC(rows.map(row=>row.id),calendar.slice(0,roundLimit),scores).rows
-  );
   return rows.map((row,i)=>{
     const [name]=clubsC[row.id];
     const color=stage==='group'?(i<2?'next':'none'):i<8?'lib':i>=22?'drop':'none';
-    return '<tr data-id="'+row.id+'"><td class="pos" style="--zone:var(--'+color+')">'+(i+1)+'</td><th scope="row">'+name+positionMovement(previous.get(row.id),i+1)+'</th>'+['p','j','v','sg'].map(key=>'<td>'+row[key]+'</td>').join('')+percentageCell(row)+formCell(row.form)+'</tr>';
+    return '<tr data-id="'+row.id+'" style="--club:'+clubColor(name)+'"><td class="pos" style="--zone:var(--'+color+')">'+(i+1)+'</td><th scope="row">'+name+'</th>'+['p','j','v','sg'].map(key=>'<td>'+row[key]+'</td>').join('')+percentageCell(row)+formCell(row.form)+'</tr>';
   }).join('');
 }
 function crestC(id,width,height) {

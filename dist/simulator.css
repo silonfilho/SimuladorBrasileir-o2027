@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
-  --paper: #f1f0ee;
+  --paper: #ffffff;
   --ink: #141414;
   --muted: #6f6c69;
   --rule: #d9d9d9;
   --heading-rule: #bfbfbf;
-  --band: #e6e4e2;
-  --field: #eeeceb;
+  --band: #f2f2f2;
+  --field: #f4f4f4;
   --field-border: #ccc;
   --accent: #008c44;
   --lib: #0000ff;
@@ -74,9 +74,6 @@ thead th { height: 32px; color: var(--muted); font-size: 9px; font-weight: 400; 
 .form-col { width: 58px; }
 tbody th { font-size: 13px; font-weight: 400; text-align: left; }
 tbody .pos { color: var(--zone); font-size: 13px; }
-.rank-movement { display: inline-block; margin-left: 3px; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.rank-up { color: var(--next); }
-.rank-down { color: var(--drop); }
 tbody td:nth-child(odd):not(.pos, .form-cell) { background: var(--band); }
 tbody td:nth-child(3) { font-weight: 700; }
 .group-label th { font-size: 14px; font-weight: 700; padding-left: 18px; }
@@ -184,11 +181,16 @@ input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); paddi
   .form-col { width: 45px; }
 }
 
-/* Clubes do jogo em destaque (mouse ou edição do placar) */
-tbody tr.is-playing th,
-tbody tr.is-playing td:not(.pos) { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-tbody tr.is-playing td.pos { background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
-tbody tr.is-playing th { font-weight: 700; }
+/* Barrinha colorida da zona ao lado da posição */
+tbody .pos { box-shadow: inset 4px 0 0 var(--zone); }
+tbody .pos[style*="--none"] { box-shadow: none; }
+
+/* Clubes do jogo em destaque (mouse ou edição do placar), na cor de cada clube */
 tbody tr { transition: background-color .15s; }
+tbody tr.is-playing th,
+tbody tr.is-playing td { background: color-mix(in srgb, var(--club) 20%, transparent); }
+tbody tr.is-playing td:nth-child(odd):not(.pos, .form-cell) { background: color-mix(in srgb, var(--club) 28%, transparent); }
+tbody tr.is-playing td:last-child { box-shadow: inset -4px 0 0 var(--club); }
+tbody tr.is-playing th { font-weight: 700; }
 #fixtures .fixture:hover,
-#fixtures .fixture:focus-within { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+#fixtures .fixture:focus-within { background: color-mix(in srgb, var(--ink) 5%, transparent); }
