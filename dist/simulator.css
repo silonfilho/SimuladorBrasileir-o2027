@@ -15,9 +15,9 @@
   --none: #6f6c69;
   --drop: #e00000;
   --next: #259b5c;
-  /* Série A: dourado da Libertadores, bronze da Pré e azul da Sul-Americana */
+  /* Série A: dourado da Libertadores, verde da Pré e azul da Sul-Americana */
   --liberta: #b8930c;
-  --preliberta: #b5703a;
+  --preliberta: #1e9e4a;
   --sulamericana: #1f4fbf;
 }
 html[data-tema="escuro"] {
@@ -38,7 +38,7 @@ html[data-tema="escuro"] {
   --drop: #ff8383;
   --next: #76dfa5;
   --liberta: #e9c349;
-  --preliberta: #e0a36b;
+  --preliberta: #6fd98f;
   --sulamericana: #8aa8ff;
 }
 * { box-sizing: border-box; }
