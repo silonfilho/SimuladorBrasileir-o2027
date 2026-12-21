@@ -4,7 +4,7 @@ const crestsC = [
   "escudos/abc.png", "escudos/america-mineiro.png", "escudos/amazonas.png", "escudos/anapolis.png",
   "escudos/asa.png", "escudos/avai.png", "escudos/barra.png", "escudos/botafogo-pb.png",
   "escudos/brusque.svg", "escudos/caxias.svg", "escudos/figueirense.png", "escudos/floresta.png",
-  "escudos/gama.png", "escudos/goiatuba.png", "escudos/guarani.png", "escudos/ituano.svg",
+  "escudos/gama.png", "escudos/goiatuba.png", "escudos/guarani.png", "escudos/ituano.png",
   "escudos/londrina.png", "escudos/maranhao.png", "escudos/nacional-am.png", "escudos/paysandu.png",
   "escudos/ponte-preta.png", "escudos/uberlandia.svg", "escudos/volta-redonda.svg", "escudos/ypiranga.png",
 ];
