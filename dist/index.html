@@ -59,17 +59,17 @@ const isGoal = value => typeof value === 'string' && /^\d+$/.test(value);
 const completeScore = pair => pair?.length === 2 && pair.every(isGoal);
 const roundValues = (i = state.round) => state.results[i] ?? schedule[i].map(() => ['', '']);
 let zones = [
-  [4,'lib','Libertadores (1º ao 4º)'],
-  [5,'pre','Pré-Libertadores (5º)'],
-  [11,'sula','Sul-Americana (6º ao 11º)'],
+  [4,'liberta','Libertadores (1º ao 4º)'],
+  [5,'preliberta','Pré-Libertadores (5º)'],
+  [11,'sulamericana','Sul-Americana (6º ao 11º)'],
   [16,'none','Sem vaga continental'],
   [20,'drop','Rebaixamento (17º ao 20º)']
 ];
 const zone = position => zones.find(([end]) => position <= end);
 const serieALegendLabels = {
-  lib: 'Libertadores',
-  pre: 'Pré-Libertadores',
-  sula: 'Sul-Americana',
+  liberta: 'Libertadores',
+  preliberta: 'Pré-Libertadores',
+  sulamericana: 'Sul-Americana',
   drop: 'Rebaixados',
 };
 const serieBLegendLabels = {

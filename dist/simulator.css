@@ -15,6 +15,10 @@
   --none: #6f6c69;
   --drop: #e00000;
   --next: #259b5c;
+  /* Série A: dourado da Libertadores, bronze da Pré e azul da Sul-Americana */
+  --liberta: #b8930c;
+  --preliberta: #b5703a;
+  --sulamericana: #1f4fbf;
 }
 html[data-tema="escuro"] {
   color-scheme: dark;
@@ -33,6 +37,9 @@ html[data-tema="escuro"] {
   --none: #a8abb0;
   --drop: #ff8383;
   --next: #76dfa5;
+  --liberta: #e9c349;
+  --preliberta: #e0a36b;
+  --sulamericana: #8aa8ff;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 12px/1.3 Arial, Helvetica, sans-serif; }
@@ -91,6 +98,9 @@ tbody td:nth-child(3) { font-weight: 700; }
 .legend-pre { --zone: #00ffff; }
 .legend-sula { --zone: #008040; }
 .legend-drop { --zone: #ff0000; }
+.legend-liberta { --zone: var(--liberta); }
+.legend-preliberta { --zone: var(--preliberta); }
+.legend-sulamericana { --zone: var(--sulamericana); }
 .legend-access { --zone: var(--next); }
 
 .round-strip { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; align-items: center; height: 32px; border-bottom: 1px solid var(--rule); text-align: center; }
