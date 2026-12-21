@@ -18,13 +18,13 @@
 }
 html[data-tema="escuro"] {
   color-scheme: dark;
-  --paper: #22201d;
+  --paper: #000000;
   --ink: #f1f1f1;
   --muted: #a8abb0;
-  --rule: #383b3e;
+  --rule: #2c2c2c;
   --heading-rule: #56595d;
-  --band: #1b1a17;
-  --field: #2d2a26;
+  --band: #111111;
+  --field: #1a1a1a;
   --field-border: #5b5f63;
   --accent: #55de92;
   --lib: #99a6ff;
