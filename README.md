@@ -8,17 +8,20 @@
 
 O **Brasileirão2027** é um simulador interativo do Campeonato Brasileiro de Futebol, desenvolvido para proporcionar aos usuários a possibilidade de simular resultados, acompanhar classificações e criar diferentes cenários para a temporada de 2027.
 
-O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, permitindo uma experiência dinâmica, intuitiva e personalizada.
+O projeto reúne a Série A, com a tabela oficial de jogos da temporada, e a Copa Libertadores, permitindo uma experiência dinâmica, intuitiva e personalizada.
 
 ## 🌐 Acesse o simulador
 
 [**Simular Brasileirão 2027**](https://simuladorbrasileir-o2027.onrender.com/)
 
-## 🏆 Competição
+## 🏆 Competições
 
 | Competição | Clubes | Formato |
 |---|---:|---|
 | Série A | 20 | 38 rodadas de pontos corridos |
+| Libertadores | 47 | 1ª, 2ª e 3ª fases, grupos e mata-mata |
+
+Na Libertadores, antes de simular, dá para escolher quem ocupa cada vaga de cada país (já vem com os classificados reais de 2027). Os sorteios seguem as restrições da CONMEBOL. Os clubes sem escudo próprio aparecem com um ícone de escudo.
 
 ## ⚙️ Funcionalidades
 

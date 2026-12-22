@@ -8,8 +8,8 @@
 </head>
 <body>
 <main>
-<div class="theme-bar"><h1 class="site-title divisions"><span class="site-name">Brasileirão2027</span></h1><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
-<div class="grid">
+<div class="theme-bar"><nav class="site-title divisions" aria-label="Competição"><button type="button" id="tab-brasileirao" aria-pressed="true">Brasileirão2027</button><button type="button" id="tab-libertadores" aria-pressed="false">Libertadores2027</button></nav><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
+<div class="grid" id="brasileirao-view">
 <section class="panel standings-panel" aria-labelledby="standings">
   <div class="scroll" tabindex="0">
     <table aria-labelledby="standings">
@@ -27,8 +27,17 @@
 <button type="button" id="clear-all">Limpar tudo</button>
 </div></form></section>
 </div>
-
-
+<section class="lib-view" id="lib-view" aria-label="Libertadores 2027" hidden>
+  <nav class="round-strip lib-nav" id="lib-nav" aria-label="Etapas da Libertadores"></nav>
+  <div id="lib-setup-view"></div>
+  <div class="grid lib-play" id="lib-play-view" hidden>
+    <section class="panel lib-side" id="lib-side" aria-live="polite"></section>
+    <section class="panel matches" aria-label="Jogos da etapa"><form id="lib-scores"><div id="lib-fixtures"></div><div class="score-actions">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>
+<button type="button" id="lib-clear-step">Limpar etapa</button>
+</div></form></section>
+  </div>
+</section>
 </main>
 <dialog id="share-dialog" aria-labelledby="share-title">
   <form method="dialog">
@@ -413,4 +422,5 @@ $('share-send').onclick = async () => {
 };
 render();
 </script>
+<script src="libertadores.js"></script>
 </body></html>
