@@ -157,6 +157,22 @@ function drawSecondStage() {
   L.c = drawPairs(teams.slice(0, 8), pot2, (a, b) => isPlaceholder(b) || countryOf(a) !== countryOf(b))
     .map(([top, other]) => ({first: other, second: top}));
 }
+// Sorteio oficial das fases preliminares (CONMEBOL, 17/12/2026). Decide em casa o mais bem ranqueado.
+const OFFICIAL = {
+  e: [[['BOL', 'Real Potosí'], ['PER', 'Melgar']], [['VEN', 'Deportivo La Guaira'], ['URU', 'Nacional']],
+    [['PAR', 'Recoleta'], ['ECU', 'Universidad Católica (EQU)']]],
+  c: [[['CHI', 'Coquimbo Unido'], ['COL', 'América de Cali']], ['W:E1', ['BRA', 'Athletico-PR']], ['W:E2', ['VEN', 'Deportivo Táchira']],
+    [['ECU', 'Aucas'], ['URU', 'Montevideo City Torque']], ['W:E3', ['PAR', 'Libertad']],
+    [['ARG', 'Independiente Rivadavia'], ['BOL', 'The Strongest']], [['PER', 'Sport Huancayo'], ['COL', 'Atlético Nacional']],
+    [['CHI', 'Everton'], ['BRA', 'Santos']]],
+};
+const officialTie = ([a, b]) => {
+  const [x, y] = [a, b].map(side => typeof side === 'string' ? side : clubByName(...side));
+  if (isPlaceholder(x)) return {first: x, second: y};
+  return byRank(x, y) < 0 ? {first: y, second: x} : {first: x, second: y};
+};
+const officialStage = stage => OFFICIAL[stage].map(officialTie);
+const isOfficial = stage => JSON.stringify(L[stage.toLowerCase()]) === JSON.stringify(officialStage(stage.toLowerCase()));
 function drawGroups() {
   const direct = BERTHS.filter(b => b.stage === 'G' && b.id !== 'LIB' && b.id !== 'SUD')
     .map(b => L.selection[b.id]).sort(byRank);
@@ -504,7 +520,9 @@ const preSkeleton = () => PHASES.map(([prefix, title]) => '<section class="lib-p
   '<div class="lib-fixtures lib-pairs" id="lib-fix-' + prefix + '"></div><div class="score-actions" id="lib-act-' + prefix + '"></div></section>').join('');
 // Limpar a fase e, enquanto nada foi jogado, sortear de novo.
 const phaseActions = prefix => trash + (prefix !== 'G' && canRedraw(prefix)
-  ? '<button type="button" data-redraw="' + prefix + '">Sortear de novo</button>' : '') +
+  ? (isOfficial(prefix) ? '<span class="lib-official">Sorteio oficial</span>'
+    : '<button type="button" data-official="' + prefix + '">Voltar ao sorteio oficial</button>') +
+    '<button type="button" data-redraw="' + prefix + '">Sortear de novo</button>' : '') +
   '<button type="button" data-clear="' + prefix + '">Limpar fase</button>';
 
 // Desenha um bloco de jogos só se algo além dos próprios placares mudou (pênaltis, agregado, clubes).
@@ -547,7 +565,7 @@ function start() {
   L.lots = {};
   shuffle(Object.keys(CLUBS)).forEach((key, i) => { L.lots[key] = i; });
   L.scores = {}; L.pens = {}; L.r16 = null;
-  drawFirstStage(); drawSecondStage(); drawGroups();
+  L.e = officialStage('e'); L.c = officialStage('c'); drawGroups();
   L.step = 'pre';
   lastWinners = null;
 }
@@ -567,7 +585,12 @@ el('lib-view').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
   if (button.dataset.step !== undefined) { go(button.dataset.step); el('lib-nav').querySelector('button[aria-label="' + button.getAttribute('aria-label') + '"]')?.focus(); }
-  else if (button.dataset.redraw) {
+  else if (button.dataset.official) {
+    const stage = button.dataset.official.toLowerCase();
+    L[stage] = officialStage(stage);
+    shapes = {};
+    render();
+  } else if (button.dataset.redraw) {
     const stage = button.dataset.redraw;
     if (stage === 'E') drawFirstStage(); else if (stage === 'C') drawSecondStage();
     else if (stage === 'R') { drawGroups(); L.r16 = null; } else if (stage === 'O') drawRoundOf16();
@@ -632,10 +655,10 @@ function showCompetition(name) {
 el('tab-brasileirao').onclick = () => showCompetition('br');
 el('tab-libertadores').onclick = () => showCompetition('lib');
 
-// Já começa com os 47 classificados reais e os sorteios feitos.
+// Já começa com os 47 classificados reais, o sorteio oficial das preliminares e os grupos sorteados.
 start();
 
 // Usado pelos testes.
-window.__libertadores = {L, CLUBS, BERTHS, COUNTRIES, ties, tieResult, groupTable, overallSeeds, tieSides, resolve, render, start,
+window.__libertadores = {L, OFFICIAL, officialStage, isOfficial, CLUBS, BERTHS, COUNTRIES, ties, tieResult, groupTable, overallSeeds, tieSides, resolve, render, start,
   drawGroups, drawSecondStage, drawFirstStage, drawRoundOf16, GROUPS, GROUP_ROUNDS, groupKey, buildTies};
 })();

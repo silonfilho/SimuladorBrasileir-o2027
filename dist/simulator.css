@@ -236,6 +236,7 @@ tbody tr.is-moving { position: relative; z-index: 1; }
   font-weight: 700;
 }
 .lib-phase + .lib-phase { margin-top: 28px; }
+.lib-official { color: var(--muted); }
 .lib-phase-title { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 13px; font-weight: 700; text-align: center; text-transform: uppercase; }
 .lib-legs-head, .lib-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(20px, 5vw, 56px); }
 .lib-legs-head { padding: 8px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
