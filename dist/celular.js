@@ -85,36 +85,56 @@ function drawGame() {
       (done && pair.join('-') === score ? ' aria-pressed="true"' : '') + '>' + score + '</button>').join('') +
     '<span class="sheet-count">' + (current + 1) + '/' + order().length + '</span>';
 }
+// Mini tabela: cada clube do jogo com quem está logo acima e logo abaixo dele.
+let standingsNow = [];
+const lastPositions = new Map();
+function drawMini() {
+  const match = matchAt(current);
+  const teams = schedule[state.round][match];
+  const index = id => standingsNow.findIndex(row => row.id === id);
+  $('sheet-mini').innerHTML = teams.map(id => {
+    const at = index(id);
+    const start = Math.max(0, Math.min(standingsNow.length - 3, at - 1));
+    return '<ol class="mini-table" aria-label="' + clubs[id][0] + ' na classificação">' +
+      standingsNow.slice(start, start + 3).map((row, k) => {
+        const position = start + k + 1;
+        const [, color] = zone(position);
+        return '<li class="' + (row.id === id ? 'is-team' : '') + '" data-id="' + row.id + '" style="--zone:var(--' + color + ')">' +
+          '<span class="mini-pos">' + position + '</span><img src="' + crests[row.id] + '" alt=""><span class="mini-name">' +
+          (clubs[row.id][2] ?? clubs[row.id][0]) + '</span><b>' + row.p + '</b></li>';
+      }).join('') + '</ol>';
+  }).join('');
+  // Quem subiu pisca verde; quem caiu, vermelho.
+  teams.forEach(id => {
+    const now = index(id) + 1, before = lastPositions.get(id);
+    lastPositions.set(id, now);
+    if (before === undefined || before === now || !motion()) return;
+    const row = $('sheet-mini').querySelector('li.is-team[data-id="' + id + '"]');
+    const tint = now < before ? 'var(--accent)' : 'var(--drop)';
+    row?.animate([{backgroundColor: 'color-mix(in srgb, ' + tint + ' 35%, transparent)', transform: 'translateY(' + (now < before ? 8 : -8) + 'px)'},
+      {backgroundColor: 'transparent', transform: 'none'}], {duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  });
+}
 let enterFrom = 0;
 function draw() {
   if (sheet.hidden) return;
   drawRound();
   drawChips();
   drawGame();
+  drawMini();
 }
-// Destaca os clubes do jogo na classificação e rola a tabela para que fiquem à vista acima da aba.
-function focusTable(smooth) {
-  const match = matchAt(current);
-  const [home, away] = schedule[state.round][match];
+// Destaca os clubes do jogo na classificação, sem mexer na rolagem da página.
+function markTable() {
+  const [home, away] = schedule[state.round][matchAt(current)];
   highlighted = [String(home), String(away)];
   applyHighlight();
-  const rows = [home, away].map(id => $('table').querySelector('tr[data-id="' + id + '"]')).filter(Boolean);
-  if (!rows.length) return;
-  const top = Math.min(...rows.map(row => row.getBoundingClientRect().top));
-  const bottom = Math.max(...rows.map(row => row.getBoundingClientRect().bottom));
-  // Usa a posição final da aba (ela pode estar no meio da animação de subida).
-  const visibleBottom = window.innerHeight - sheet.offsetHeight - 8;
-  if (top >= 8 && bottom <= visibleBottom) return;
-  const room = visibleBottom - 8;
-  const target = window.scrollY + top - Math.max(8, (room - (bottom - top)) / 2);
-  window.scrollTo({top: Math.max(0, target), behavior: smooth && motion() ? 'smooth' : 'auto'});
 }
 function select(position, direction = 0) {
   const total = order().length;
   current = Math.max(0, Math.min(total - 1, position));
   enterFrom = direction;
   draw();
-  focusTable(true);
+  markTable();
   const chip = $('sheet-chips').querySelector('[data-pos="' + current + '"]');
   chip?.scrollIntoView({block: 'nearest', inline: 'center', behavior: motion() ? 'smooth' : 'auto'});
 }
@@ -127,25 +147,30 @@ function open() {
   document.body.classList.add('sheet-is-open');
   gameKey = '';
   enterFrom = 0;
-  // Começa no primeiro jogo ainda sem placar da rodada.
-  const values = roundValues();
-  const pending = order().findIndex(match => !completeScore(values[match]));
-  current = pending === -1 ? 0 : pending;
+  // Na primeira vez, começa no primeiro jogo sem placar; depois, volta onde parou.
+  if (!opened || openedRound !== state.round) {
+    const values = roundValues();
+    const pending = order().findIndex(match => !completeScore(values[match]));
+    current = pending === -1 ? 0 : pending;
+  }
+  opened = true;
   draw();
   if (motion()) sheet.animate([{transform: 'translateY(100%)'}, {transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)'});
   requestAnimationFrame(() => {
-    focusTable(true);
+    markTable();
     $('sheet-chips').querySelector('[data-pos="' + current + '"]')?.scrollIntoView({block: 'nearest', inline: 'center'});
   });
   $('sheet-close').focus();
 }
 let closing = false;
+let opened = false, openedRound = 0;
 function close() {
   if (sheet.hidden || closing) return;
   closing = true;
   const finish = () => {
     closing = false;
     sheet.hidden = true;
+    openedRound = state.round;
     sheet.style.transform = '';
     openButton.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('sheet-is-open');
@@ -222,7 +247,9 @@ sheet.addEventListener('input', event => {
   setScore(Number(field.dataset.match), pair);
 });
 // Mantém a aba em dia quando a tabela é redesenhada (placar, rodada, limpar tudo).
-afterDraw.push(() => {
+standingsNow = standings();
+afterDraw.push(rows => {
+  standingsNow = rows;
   if (sheet.hidden) return;
   if (current >= order().length) current = 0;
   draw();
