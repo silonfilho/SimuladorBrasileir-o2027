@@ -53,10 +53,10 @@ button:disabled { cursor: default; }
   white-space: nowrap;
   box-shadow: inset 0 -1px var(--accent);
 }
-.profile-link, #tema, #share-table { width: 28px; height: 28px; flex: none; }
+.profile-link, #tema, #share-table, #install-app { width: 28px; height: 28px; flex: none; }
 .profile-link img { display: block; width: 100%; height: 100%; object-fit: contain; }
-#tema, #share-table { display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
-#tema svg, #share-table svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#tema, #share-table, #install-app { display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+#tema svg, #share-table svg, #install-app svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #tema .theme-sun, html[data-tema="escuro"] #tema .theme-moon { display: none; }
 html[data-tema="escuro"] #tema .theme-sun { display: block; }
 html[data-tema="claro"] .profile-link { background: #323232; border-radius: 50%; }
@@ -119,7 +119,7 @@ input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); paddi
 .score-actions button:hover,
 .score-actions button:focus-visible { color: var(--drop); }
 
-#clear-dialog, #share-dialog {
+#clear-dialog, #share-dialog, #install-dialog {
   color-scheme: light;
   width: min(333px, calc(100% - 24px));
   max-width: none;
@@ -130,7 +130,7 @@ input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); paddi
   color: #141414;
   box-shadow: 0 10px 32px rgb(0 0 0 / 15%);
 }
-#clear-dialog::backdrop, #share-dialog::backdrop {
+#clear-dialog::backdrop, #share-dialog::backdrop, #install-dialog::backdrop {
   background: rgb(0 0 0 / 35%);
   backdrop-filter: blur(3px);
 }
@@ -304,3 +304,6 @@ tbody tr.is-moving { position: relative; z-index: 1; }
   .sheet-clear svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
   .sheet-count { color: var(--muted); font-size: 12px; text-align: right; }
 }
+
+#install-title { margin: 0 0 12px; font-size: 16px; line-height: 20px; }
+#install-dialog p { margin: 0; color: #444; font-size: 14px; line-height: 20px; }

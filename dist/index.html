@@ -5,10 +5,17 @@
 <title>Simulador2027</title>
 <link rel="stylesheet" href="simulator.css">
 <link rel="icon" href="./favicon.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simulador2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 <main>
-<div class="theme-bar"><h1 class="site-title divisions"><span class="site-name">Brasileirão2027</span></h1><button type="button" id="share-table" aria-label="Compartilhar tabela" title="Compartilhar tabela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
+<div class="theme-bar"><h1 class="site-title divisions"><span class="site-name">Brasileirão2027</span></h1><button type="button" id="install-app" aria-label="Instalar app" title="Instalar app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7m0 0-3-3m3 3 3-3M10 18.5h4"/></svg></button><button type="button" id="share-table" aria-label="Compartilhar tabela" title="Compartilhar tabela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
 <div class="grid">
 <section class="panel standings-panel" aria-labelledby="standings">
   <div class="scroll" tabindex="0">
@@ -50,6 +57,13 @@
       <button type="button" id="share-download">Baixar imagem</button>
       <button type="button" id="share-send" class="share-primary" hidden>Compartilhar</button>
     </div>
+  </form>
+</dialog>
+<dialog id="install-dialog" aria-labelledby="install-title">
+  <form method="dialog">
+    <h2 id="install-title">Instalar no iPhone</h2>
+    <p>No Safari, toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima) e depois em <strong>Adicionar à Tela de Início</strong>.</p>
+    <div class="clear-dialog-actions"><button value="ok" autofocus>Entendi</button></div>
   </form>
 </dialog>
 <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
@@ -312,6 +326,7 @@ clearDialog.onclose = () => {
 };
 function applyTheme(theme) {
   document.documentElement.dataset.tema = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'escuro' ? '#000000' : '#ffffff';
   const label = theme === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro';
   $('tema').setAttribute('aria-label', label);
   $('tema').title = label;
@@ -451,4 +466,33 @@ render();
 </script>
 <script src="zonas.js"></script>
 <script src="celular.js"></script>
+<script>
+// App instalável: service worker (funciona sem internet) e botão "Instalar".
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+(() => {
+  const button = document.getElementById('install-app');
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (installed) return;
+  let prompt = null;
+  addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    prompt = event;
+    button.hidden = false;
+  });
+  addEventListener('appinstalled', () => { button.hidden = true; prompt = null; });
+  // iPhone e iPad não têm o aviso de instalação: o botão mostra o passo a passo.
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) button.hidden = false;
+  button.onclick = async () => {
+    if (prompt) {
+      prompt.prompt();
+      const {outcome} = await prompt.userChoice;
+      if (outcome === 'accepted') button.hidden = true;
+      prompt = null;
+    } else if (ios) {
+      document.getElementById('install-dialog').showModal();
+    }
+  };
+})();
+</script>
 </body></html>
