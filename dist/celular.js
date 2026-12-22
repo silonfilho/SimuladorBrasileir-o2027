@@ -51,7 +51,7 @@ function side(id, slot, match, value) {
   return '<div class="sheet-team">' +
     '<button type="button" class="sheet-step" data-side="' + slot + '" data-delta="1" aria-label="Mais um gol do ' + clubs[id][0] + '">+</button>' +
     '<input class="goal sheet-goal" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" data-match="' + match + '" data-side="' + slot +
-    '" value="' + value + '" aria-label="Gols do ' + clubs[id][0] + '">' +
+    '" enterkeyhint="next" value="' + value + '" aria-label="Gols do ' + clubs[id][0] + '">' +
     '<button type="button" class="sheet-step" data-side="' + slot + '" data-delta="-1" aria-label="Menos um gol do ' + clubs[id][0] + '">−</button></div>';
 }
 function drawGame() {
@@ -271,6 +271,35 @@ sheet.addEventListener('click', event => {
     if (button.dataset.quick === 'clear') { setScore(match, ['', '']); return; }
     setScore(match, button.dataset.quick.split('-'));
   }
+});
+// Enter (teclado do celular) ou setas: do mandante vai ao visitante; do visitante, ao
+// próximo jogo, já com o campo do mandante pronto. No último jogo, vai para a próxima rodada.
+sheet.addEventListener('keydown', event => {
+  const field = event.target;
+  if (event.isComposing || !field.matches('input.sheet-goal')) return;
+  const forward = event.key === 'ArrowRight' || event.key === 'Enter';
+  const back = event.key === 'ArrowLeft';
+  if (!forward && !back) return;
+  event.preventDefault();
+  if (event.repeat && event.key === 'Enter') return;
+  const sideNow = Number(field.dataset.side);
+  const focusSide = slot => {
+    const next = sheet.querySelector('input.sheet-goal[data-side="' + slot + '"]');
+    next.focus();
+    next.select();
+  };
+  if (forward && sideNow === 0) { focusSide(1); return; }
+  if (back && sideNow === 1) { focusSide(0); return; }
+  const step = forward ? 1 : -1;
+  if (current + step >= 0 && current + step < order().length) {
+    select(current + step, step);
+  } else {
+    if (forward ? state.round === schedule.length - 1 : state.round === 0) return;
+    navigate(state.round + step);
+    gameKey = '';
+    select(forward ? 0 : order().length - 1, step);
+  }
+  focusSide(forward ? 0 : 1);
 });
 sheet.addEventListener('input', event => {
   const field = event.target;

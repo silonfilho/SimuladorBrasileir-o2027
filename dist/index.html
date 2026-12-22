@@ -194,7 +194,7 @@ function fixtureMarkup(home,away,match,score,{datetime},teamList,crestFor) {
     const crest=crestFor(id,30,31);
     return '<span class="club '+(home?'home':'away')+'" aria-label="'+name+'" title="'+name+'">'+(home?abbr+crest:crest+abbr)+'</span>';
   };
-  const field=(id,side)=>'<input class="goal" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-label="Gols de '+teamList[id][0]+'" data-match="'+match+'" data-side="'+side+'" value="'+score[side]+'">';
+  const field=(id,side)=>'<input class="goal" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-label="Gols de '+teamList[id][0]+'" data-match="'+match+'" data-side="'+side+'" enterkeyhint="next" value="'+score[side]+'">';
   const date = datetime.slice(0,10);
   const weekday = weekdayNames[new Date(date).getUTCDay()];
   const formattedDate = date.split('-').reverse().join('/');
@@ -273,22 +273,26 @@ $('scores').oninput=e=>{
   state.results[state.round]=values;
   drawTable();
 };
+// Enter no placar do visitante ou seta para a direita: próximo campo (e próximo jogo).
+// Seta para a esquerda: campo anterior. No fim da rodada passa para a rodada seguinte.
 $('scores').onkeydown = event => {
   const field = event.target;
-  if (event.key !== 'Enter' || event.isComposing || !field.matches('input.goal[data-side="1"]')) return;
+  if (event.isComposing || !field.matches('input.goal')) return;
+  const forward = event.key === 'ArrowRight' || (event.key === 'Enter' && field.dataset.side === '1');
+  const back = event.key === 'ArrowLeft';
+  if (!forward && !back) return;
   event.preventDefault();
-  if (event.repeat) return;
-
-  const order = fixtureOrder[state.round];
-  let nextMatch = order[order.indexOf(Number(field.dataset.match)) + 1];
-  if (nextMatch === undefined) {
-    if (state.round === schedule.length - 1) return;
-    navigate(state.round + 1);
-    nextMatch = fixtureOrder[state.round][0];
+  if (event.repeat && event.key === 'Enter') return;
+  const fields = () => [...$('fixtures').querySelectorAll('input.goal')];
+  const target = fields()[fields().indexOf(field) + (forward ? 1 : -1)];
+  let next = target;
+  if (!next) {
+    if (forward ? state.round === schedule.length - 1 : state.round === 0) return;
+    navigate(state.round + (forward ? 1 : -1));
+    next = forward ? fields()[0] : fields().at(-1);
   }
-  const nextField = $('fixtures').querySelector('input.goal[data-match="'+nextMatch+'"][data-side="0"]');
-  nextField.focus();
-  nextField.select();
+  next.focus();
+  next.select();
 };
 $('scores').onsubmit=e=>e.preventDefault();
 $('clear-round').onclick = () => {
