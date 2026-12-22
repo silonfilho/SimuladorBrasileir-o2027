@@ -126,7 +126,6 @@ tbody td:nth-child(3) { font-weight: 700; }
 .club { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .club.home { justify-content: flex-end; }
 .club img, .club .maringa-crest { width: var(--score-height, 23px); height: var(--score-height, 23px); flex: none; object-fit: contain; }
-.fixture .club img[src="escudos/atletico-mg.webp"] { transform: translateY(-2px); }
 .maringa-crest { display: inline-block; width: var(--crest-width); height: var(--crest-height); flex: none; background: #00a75d; mask: url("escudos/maringa.png") center / contain no-repeat; }
 .versus { text-align: center; }
 input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); padding: 1px; border: 1px solid var(--field-border); border-radius: 3px; background: var(--field); color: var(--ink); text-align: center; font-weight: 700; }
