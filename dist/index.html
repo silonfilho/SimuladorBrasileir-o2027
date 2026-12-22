@@ -316,23 +316,27 @@ $('fixtures').addEventListener('focusin', event => highlightFixture(event.target
 $('fixtures').addEventListener('focusout', event => {
   if (!event.relatedTarget?.closest?.('#fixtures .fixture')) highlightFixture(null);
 });
-// Animação: quando a classificação muda, cada clube desliza da posição antiga até a nova.
+// Animação: quando a classificação muda (só com o placar completo de um jogo), cada clube
+// desliza da posição antiga até a nova. Compara a ordem dos clubes, não a posição na tela,
+// para que nada se mexa enquanto só um dos lados do placar foi preenchido.
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let lastRowTops = new Map(), lastTableContext = '';
+let lastRowOrder = new Map(), lastTableContext = '';
 function animateTable() {
-  const rows = [...$('table').querySelectorAll('tr[data-id]')];
+  const children = [...$('table').children];
+  const order = new Map();
+  children.forEach((row, index) => { if (row.dataset.id !== undefined) order.set(row.dataset.id, index); });
   const context = currentDivision + ':' + $('table').querySelectorAll('tr.group-label').length;
   if (context === lastTableContext && !reduceMotion.matches) {
-    rows.forEach(row => {
-      const before = lastRowTops.get(row.dataset.id);
-      const delta = before === undefined ? 0 : before - row.offsetTop;
-      if (!delta) return;
+    children.forEach((row, index) => {
+      const before = lastRowOrder.get(row.dataset.id);
+      if (before === undefined || before === index) return;
+      const delta = (before - index) * row.offsetHeight;
       row.classList.add('is-moving');
       row.animate([{transform: 'translateY(' + delta + 'px)'}, {transform: 'none'}],
         {duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => row.classList.remove('is-moving');
     });
   }
-  lastRowTops = new Map(rows.map(row => [row.dataset.id, row.offsetTop]));
+  lastRowOrder = order;
   lastTableContext = context;
 }
 new MutationObserver(() => { applyHighlight(); animateTable(); }).observe($('table'), {childList: true});
