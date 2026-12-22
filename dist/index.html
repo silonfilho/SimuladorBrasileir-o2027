@@ -19,6 +19,7 @@
     </table>
   </div>
   <div class="legend" id="legend"></div>
+  <div class="table-actions"><button type="button" id="share-table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartilhar tabela</button></div>
 </section>
 <section class="panel matches" aria-label="Jogos da rodada"><div class="panel-head round-head"><nav class="round-strip" id="round" aria-label="Selecionar rodada"></nav></div><form id="scores"><div id="fixtures"></div><div class="panel serie-c-status serie-b-winners" id="serie-b-winners" aria-live="polite" hidden></div><div class="panel serie-c-status" id="serie-c-status" aria-live="polite" hidden></div><div class="score-actions">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>
@@ -29,6 +30,17 @@
 
 
 </main>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog">
+    <h2 id="share-title">Compartilhar tabela</h2>
+    <img id="share-preview" alt="Prévia da imagem da classificação">
+    <div class="clear-dialog-actions">
+      <button value="cancel">Fechar</button>
+      <button type="button" id="share-download">Baixar imagem</button>
+      <button type="button" id="share-send" class="share-primary" hidden>Compartilhar</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
   <form method="dialog">
     <h2 id="clear-title">Limpar simulação?</h2>
@@ -141,7 +153,7 @@ function drawTable() {
   $('table').innerHTML = rows.map((r,k) => {
     const [,color,zoneLabel] = zone(k+1);
     const label = promoted.includes(r.id) ? 'Acesso pelo playoff' : zoneLabel;
-    return '<tr data-id="'+r.id+'"><td class="pos" style="--zone:var(--'+color+')" title="'+label+'">'+(k+1)+'</td><th scope="row">'+r.name+'</th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
+    return '<tr data-id="'+r.id+'"><td class="pos" style="--zone:var(--'+color+')" title="'+label+'">'+(k+1)+'</td><th scope="row"><span class="team-name">'+clubCrest(r.id,18,18)+'<span>'+r.name+'</span></span></th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
   }).join('');
 }
 const weekdayNames = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -304,7 +316,26 @@ $('fixtures').addEventListener('focusin', event => highlightFixture(event.target
 $('fixtures').addEventListener('focusout', event => {
   if (!event.relatedTarget?.closest?.('#fixtures .fixture')) highlightFixture(null);
 });
-new MutationObserver(applyHighlight).observe($('table'), {childList: true});
+// Animação: quando a classificação muda, cada clube desliza da posição antiga até a nova.
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let lastRowTops = new Map(), lastTableContext = '';
+function animateTable() {
+  const rows = [...$('table').querySelectorAll('tr[data-id]')];
+  const context = currentDivision + ':' + $('table').querySelectorAll('tr.group-label').length;
+  if (context === lastTableContext && !reduceMotion.matches) {
+    rows.forEach(row => {
+      const before = lastRowTops.get(row.dataset.id);
+      const delta = before === undefined ? 0 : before - row.offsetTop;
+      if (!delta) return;
+      row.classList.add('is-moving');
+      row.animate([{transform: 'translateY(' + delta + 'px)'}, {transform: 'none'}],
+        {duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => row.classList.remove('is-moving');
+    });
+  }
+  lastRowTops = new Map(rows.map(row => [row.dataset.id, row.offsetTop]));
+  lastTableContext = context;
+}
+new MutationObserver(() => { applyHighlight(); animateTable(); }).observe($('table'), {childList: true});
 function render() {
   const i=state.round;
   const playoffs=inPlayoffs();
@@ -424,6 +455,156 @@ $('tema').onclick = () => {
   try { localStorage.setItem(themeKey, theme); } catch {}
 };
 drawLegend();
+// Imagem da classificação para compartilhar (WhatsApp, Instagram...), desenhada num canvas.
+const divisionNames = {a: 'Série A', b: 'Série B', c: 'Série C'};
+const divisionSlugs = {a: 'serie-a', b: 'serie-b', c: 'serie-c'};
+function loadImage(src) {
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
+}
+function crestSource(id) {
+  if (currentDivision === 'c') return crestsC[id];
+  return crests[id];
+}
+async function tintedCrest(src, color, size) {
+  const image = await loadImage(src);
+  if (!image) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0, size, size);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, size, size);
+  return canvas;
+}
+function fitImage(ctx, image, x, y, size) {
+  const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
+  const scale = Math.min(size / w, size / h);
+  ctx.drawImage(image, x + (size - w * scale) / 2, y + (size - h * scale) / 2, w * scale, h * scale);
+}
+async function buildShareImage() {
+  const css = getComputedStyle(document.documentElement);
+  const color = name => css.getPropertyValue(name).trim();
+  const paper = color('--paper'), ink = color('--ink'), muted = color('--muted'), rule = color('--rule'),
+    band = color('--band'), accent = color('--accent');
+  const items = [...$('table').children].map(row => {
+    if (row.classList.contains('group-label')) return {label: row.textContent.trim()};
+    const pos = row.querySelector('.pos'), cells = row.querySelectorAll('td');
+    return {
+      id: Number(row.dataset.id),
+      pos: pos.textContent.trim(),
+      zone: pos.getAttribute('style')?.includes('--none') ? null : getComputedStyle(pos).color,
+      posColor: getComputedStyle(pos).color,
+      name: row.querySelector('th').textContent.trim(),
+      stats: [1, 2, 3, 4, 5].map(i => cells[i].textContent.trim()),
+    };
+  });
+  const legend = [...$('legend').children].map(span => ({
+    text: span.textContent.trim(), color: getComputedStyle(span, '::before').backgroundColor,
+  }));
+  const played = Math.max(0, ...items.filter(item => !item.label).map(item => Number(item.stats[1]) || 0));
+  const W = 1080, pad = 64, rowH = items.length > 22 ? 46 : 52, headerH = 210, tableTop = headerH + 44;
+  const H = tableTop + items.length * rowH + 150;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const font = (size, weight = 400) => weight + ' ' + size + 'px Arial, Helvetica, sans-serif';
+  ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 10);
+
+  // Cabeçalho
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = ink; ctx.font = font(54, 700); ctx.textAlign = 'left';
+  ctx.fillText('Simulador2027', pad, 104);
+  ctx.fillStyle = muted; ctx.font = font(28);
+  const stage = currentDivision === 'c' && items.some(item => item.label) ? ' · Quadrangulares' : '';
+  ctx.fillText('Minha simulação · ' + divisionNames[currentDivision] + stage + ' · ' +
+    (played ? 'após ' + played + (played === 1 ? ' rodada' : ' rodadas') : 'antes da 1ª rodada'), pad, 150);
+
+  // Colunas
+  const cols = [['P', 640], ['J', 720], ['V', 795], ['SG', 870], ['%', 962]];
+  ctx.font = font(20); ctx.fillStyle = muted; ctx.textAlign = 'center';
+  cols.forEach(([label, x]) => ctx.fillText(label, x, tableTop - 14));
+  ctx.textAlign = 'left'; ctx.fillText('CLASSIFICAÇÃO', pad + 28, tableTop - 14);
+  ctx.fillStyle = band;
+  [640, 795, 962].forEach(x => ctx.fillRect(x - 42, tableTop, 84, items.length * rowH));
+
+  const crestImages = await Promise.all(items.map(item => {
+    if (item.label) return null;
+    if (currentDivision === 'b' && clubs[item.id][0] === 'Maringá') return tintedCrest(crests[item.id], '#00a75d', 96);
+    return loadImage(crestSource(item.id));
+  }));
+  items.forEach((item, k) => {
+    const y = tableTop + k * rowH, mid = y + rowH / 2;
+    ctx.fillStyle = rule; ctx.fillRect(pad, y + rowH - 1, W - 2 * pad, 1);
+    ctx.textBaseline = 'middle';
+    if (item.label) {
+      ctx.fillStyle = ink; ctx.font = font(26, 700); ctx.textAlign = 'left';
+      ctx.fillText(item.label, pad + 20, mid);
+      return;
+    }
+    if (item.zone) { ctx.fillStyle = item.zone; ctx.fillRect(pad, y + 2, 8, rowH - 4); }
+    ctx.fillStyle = item.posColor; ctx.font = font(26); ctx.textAlign = 'left';
+    ctx.fillText(item.pos, pad + 28, mid);
+    const crestSize = rowH - 16;
+    if (crestImages[k]) fitImage(ctx, crestImages[k], pad + 88, y + 8, crestSize);
+    ctx.fillStyle = ink; ctx.font = font(26);
+    let name = item.name;
+    while (ctx.measureText(name).width > 585 - (pad + 100 + crestSize) && name.length > 3) name = name.slice(0, -2) + '…';
+    ctx.fillText(name, pad + 100 + crestSize, mid);
+    ctx.textAlign = 'center';
+    cols.forEach(([, x], i) => {
+      ctx.font = font(26, i === 0 ? 700 : 400);
+      ctx.fillText(item.stats[i], x, mid);
+    });
+  });
+
+  // Legenda e rodapé
+  let x = pad, ly = tableTop + items.length * rowH + 50;
+  ctx.font = font(22); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  legend.forEach(({text, color}) => {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x + 9, ly, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = muted; ctx.fillText(text, x + 26, ly);
+    x += 26 + ctx.measureText(text).width + 34;
+  });
+  ctx.fillStyle = muted; ctx.font = font(22); ctx.textAlign = 'center';
+  ctx.fillText('simuladorbrasileir-o2027.onrender.com', W / 2, H - 40);
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+}
+const shareDialog = $('share-dialog');
+let shareFile = null, shareUrl = '';
+$('share-table').onclick = async () => {
+  const button = $('share-table');
+  button.disabled = true;
+  try {
+    const blob = await buildShareImage();
+    const name = 'simulador2027-' + divisionSlugs[currentDivision] + '.png';
+    shareFile = new File([blob], name, {type: 'image/png'});
+    if (shareUrl) URL.revokeObjectURL(shareUrl);
+    shareUrl = URL.createObjectURL(blob);
+    $('share-preview').src = shareUrl;
+    $('share-send').hidden = !(navigator.canShare && navigator.canShare({files: [shareFile]}));
+    shareDialog.showModal();
+  } finally {
+    button.disabled = false;
+  }
+};
+$('share-download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = shareUrl; link.download = shareFile.name;
+  document.body.append(link); link.click(); link.remove();
+};
+$('share-send').onclick = async () => {
+  try {
+    await navigator.share({files: [shareFile], title: 'Minha simulação do Brasileirão 2027',
+      text: 'Olha como ficou minha simulação! simuladorbrasileir-o2027.onrender.com'});
+  } catch {}
+};
 render();
 </script>
 </body></html>

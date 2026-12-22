@@ -136,7 +136,7 @@ input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); paddi
 .score-actions button:hover,
 .score-actions button:focus-visible { color: var(--drop); }
 
-#clear-dialog {
+#clear-dialog, #share-dialog {
   color-scheme: light;
   width: min(333px, calc(100% - 24px));
   max-width: none;
@@ -147,7 +147,7 @@ input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); paddi
   color: #141414;
   box-shadow: 0 10px 32px rgb(0 0 0 / 15%);
 }
-#clear-dialog::backdrop {
+#clear-dialog::backdrop, #share-dialog::backdrop {
   background: rgb(0 0 0 / 35%);
   backdrop-filter: blur(3px);
 }
@@ -203,3 +203,26 @@ tbody tr.is-playing td:nth-child(odd):not(.pos, .form-cell) { background: color-
 tbody tr.is-playing th { font-weight: 700; }
 #fixtures .fixture:hover,
 #fixtures .fixture:focus-within { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+/* Clubes deslizando para a nova posição */
+tbody tr.is-moving { position: relative; z-index: 1; }
+
+/* Compartilhar tabela */
+.table-actions { display: flex; justify-content: flex-end; padding-top: 6px; }
+#share-table {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px;
+  background: transparent; color: var(--accent); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+#share-table:hover, #share-table:focus-visible { background: var(--accent); color: var(--paper); }
+#share-table:disabled { opacity: .6; cursor: progress; }
+#share-table svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#share-dialog { width: min(440px, calc(100% - 24px)); }
+#share-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 10px rgb(0 0 0 / 12%); }
+.clear-dialog-actions .share-primary { background: #008c44; color: #fff; }
+.clear-dialog-actions .share-primary:hover { background: #007236; }
+
+/* Escudo antes do nome na classificação */
+.team-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.team-name > img, .team-name > .maringa-crest { width: 18px; height: 18px; flex: none; object-fit: contain; }
+.team-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
