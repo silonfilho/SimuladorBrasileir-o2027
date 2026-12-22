@@ -8,37 +8,32 @@
 
 O **Brasileirão2027** é um simulador interativo do Campeonato Brasileiro de Futebol, desenvolvido para proporcionar aos usuários a possibilidade de simular resultados, acompanhar classificações e criar diferentes cenários para a temporada de 2027.
 
-O projeto contempla as três primeiras divisões do futebol brasileiro, respeitando as particularidades dos respectivos formatos de disputa e permitindo uma experiência dinâmica, intuitiva e personalizada.
+O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, permitindo uma experiência dinâmica, intuitiva e personalizada.
 
 ## 🌐 Acesse o simulador
 
 [**Simular Brasileirão 2027**](https://simuladorbrasileir-o2027.onrender.com/)
 
-## 🏆 Competições disponíveis
+## 🏆 Competição
 
 | Competição | Clubes | Formato |
 |---|---:|---|
 | Série A | 20 | 38 rodadas de pontos corridos |
-| Série B | 20 | 38 rodadas de pontos corridos + playoffs |
-| Série C | 24 | Primeira fase, quadrangulares e final |
-
-Ao todo, o simulador reúne 64 clubes do futebol brasileiro.
 
 ## ⚙️ Funcionalidades
 
 - Simulação personalizada dos resultados das partidas;
 - Atualização automática da classificação em tempo real;
-- Indicadores de subida e descida na classificação;
+- Destaque na classificação dos dois clubes do jogo selecionado;
+- Animação dos clubes mudando de posição na tabela;
 - Cálculo automático do aproveitamento das equipes;
 - Indicadores de desempenho nos últimos três jogos;
-- Navegação entre rodadas e divisões;
-- Identificação das zonas de classificação, acesso e rebaixamento;
-- Simulação dos playoffs da Série B;
-- Simulação dos quadrangulares e da final da Série C;
-- Identificação dos classificados, campeões e vice-campeões nas fases decisivas;
+- Navegação entre rodadas;
+- Identificação das zonas de Libertadores, Pré-Libertadores, Sul-Americana e rebaixamento;
 - Escudos dos clubes brasileiros;
 - Atalhos de teclado para preenchimento dos placares;
 - Opções para limpar uma rodada ou toda a simulação;
+- Imagem da classificação para compartilhar;
 - Alternância entre os modos claro e escuro.
 
 ## 🎨 Interface e experiência do usuário
@@ -52,7 +47,6 @@ A organização dos elementos prioriza a praticidade, a legibilidade e a facilid
 - Aplicar conhecimentos de programação e desenvolvimento web;
 - Desenvolver algoritmos de classificação esportiva;
 - Trabalhar com sistemas dinâmicos de atualização de dados;
-- Reproduzir diferentes formatos de competições futebolísticas;
 - Proporcionar uma experiência interativa aos fãs do futebol brasileiro;
 - Aprimorar conhecimentos de design e experiência do usuário.
 
