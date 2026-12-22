@@ -19,6 +19,7 @@
     </table>
   </div>
   <div class="legend" id="legend"></div>
+  <div class="zone-summary" id="zone-summary" aria-label="Clubes em cada zona"></div>
   <div class="table-actions"><button type="button" id="share-table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartilhar tabela</button></div>
 </section>
 <section class="panel matches" aria-label="Jogos da rodada"><div class="panel-head round-head"><nav class="round-strip" id="round" aria-label="Selecionar rodada"></nav></div><form id="scores"><div id="fixtures"></div><div class="score-actions">
@@ -30,6 +31,16 @@
 
 
 </main>
+<button type="button" class="sheet-open" id="sheet-open" aria-controls="sheet" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg>Simular
+</button>
+<section class="sheet" id="sheet" aria-label="Simular jogos da rodada" hidden>
+  <div class="sheet-grip" id="sheet-grip"><button type="button" id="sheet-close" aria-label="Fechar simulador"><span></span></button></div>
+  <nav class="sheet-round" id="sheet-round" aria-label="Selecionar rodada"></nav>
+  <div class="sheet-chips" id="sheet-chips" role="tablist" aria-label="Jogos da rodada"></div>
+  <div class="sheet-game" id="sheet-game"></div>
+  <div class="sheet-quick" id="sheet-quick"></div>
+</section>
 <dialog id="share-dialog" aria-labelledby="share-title">
   <form method="dialog">
     <h2 id="share-title">Compartilhar tabela</h2>
@@ -76,6 +87,8 @@ const zones = [
   [20,'drop','Rebaixamento (17º ao 20º)']
 ];
 const zone = position => zones.find(([end]) => position <= end);
+// Funções chamadas depois de cada desenho da classificação (resumo das zonas, aba do celular).
+const afterDraw = [];
 const serieALegendLabels = {
   liberta: 'Libertadores',
   preliberta: 'Pré-Libertadores',
@@ -136,6 +149,7 @@ function drawTable() {
     const [,color,zoneLabel] = zone(k+1);
     return '<tr data-id="'+r.id+'"><td class="pos" style="--zone:var(--'+color+')" title="'+zoneLabel+'">'+(k+1)+'</td><th scope="row"><span class="team-name">'+clubCrest(r.id,18,18)+'<span>'+r.name+'</span></span></th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
   }).join('');
+  afterDraw.forEach(fn => fn(rows));
 }
 const weekdayNames = ['dom','seg','ter','qua','qui','sex','sáb'];
 const dates = kickoffsA.map(round => round.map(datetime => ({datetime})));
@@ -413,4 +427,6 @@ $('share-send').onclick = async () => {
 };
 render();
 </script>
+<script src="zonas.js"></script>
+<script src="celular.js"></script>
 </body></html>
