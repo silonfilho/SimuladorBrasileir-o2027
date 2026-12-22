@@ -85,35 +85,33 @@ function drawGame() {
       (done && pair.join('-') === score ? ' aria-pressed="true"' : '') + '>' + score + '</button>').join('') +
     '<span class="sheet-count">' + (current + 1) + '/' + order().length + '</span>';
 }
-// Mini tabela: cada clube do jogo com quem está logo acima e logo abaixo dele.
-let standingsNow = [];
-const lastPositions = new Map();
-function drawMini() {
-  const match = matchAt(current);
-  const teams = schedule[state.round][match];
-  const index = id => standingsNow.findIndex(row => row.id === id);
-  $('sheet-mini').innerHTML = teams.map(id => {
-    const at = index(id);
-    const start = Math.max(0, Math.min(standingsNow.length - 3, at - 1));
-    return '<ol class="mini-table" aria-label="' + clubs[id][0] + ' na classificação">' +
-      standingsNow.slice(start, start + 3).map((row, k) => {
-        const position = start + k + 1;
-        const [, color] = zone(position);
-        return '<li class="' + (row.id === id ? 'is-team' : '') + '" data-id="' + row.id + '" style="--zone:var(--' + color + ')">' +
-          '<span class="mini-pos">' + position + '</span><img src="' + crests[row.id] + '" alt=""><span class="mini-name">' +
-          (clubs[row.id][2] ?? clubs[row.id][0]) + '</span><b>' + row.p + '</b></li>';
-      }).join('') + '</ol>';
-  }).join('');
-  // Quem subiu pisca verde; quem caiu, vermelho.
-  teams.forEach(id => {
-    const now = index(id) + 1, before = lastPositions.get(id);
-    lastPositions.set(id, now);
-    if (before === undefined || before === now || !motion()) return;
-    const row = $('sheet-mini').querySelector('li.is-team[data-id="' + id + '"]');
-    const tint = now < before ? 'var(--accent)' : 'var(--drop)';
-    row?.animate([{backgroundColor: 'color-mix(in srgb, ' + tint + ' 35%, transparent)', transform: 'translateY(' + (now < before ? 8 : -8) + 'px)'},
-      {backgroundColor: 'transparent', transform: 'none'}], {duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)'});
+// Classificação compacta enquanto a aba está aberta: só os clubes do jogo, cada um com
+// quem está logo acima e logo abaixo. Quem entra no recorte aparece com animação.
+let shownRows = new Set();
+function compactTable() {
+  const rows = [...$('table').querySelectorAll('tr[data-id]')];
+  if (sheet.hidden) {
+    rows.forEach(row => row.classList.remove('is-near', 'is-gap'));
+    shownRows = new Set();
+    return;
+  }
+  const teams = schedule[state.round][matchAt(current)].map(String);
+  const near = new Set();
+  rows.forEach((row, index) => {
+    if (!teams.includes(row.dataset.id)) return;
+    const start = Math.max(0, Math.min(rows.length - 3, index - 1));
+    for (let k = start; k < start + 3; k++) near.add(k);
   });
+  rows.forEach((row, index) => {
+    const isNear = near.has(index);
+    row.classList.toggle('is-near', isNear);
+    // Linha separando os dois recortes quando eles não são vizinhos.
+    row.classList.toggle('is-gap', isNear && index > 0 && !near.has(index - 1) && [...near].some(k => k < index));
+    if (isNear && !shownRows.has(row.dataset.id) && shownRows.size && motion()) {
+      row.animate([{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'ease-out'});
+    }
+  });
+  shownRows = new Set(rows.filter(row => row.classList.contains('is-near')).map(row => row.dataset.id));
 }
 let enterFrom = 0;
 function draw() {
@@ -121,7 +119,7 @@ function draw() {
   drawRound();
   drawChips();
   drawGame();
-  drawMini();
+  compactTable();
 }
 // Destaca os clubes do jogo na classificação, sem mexer na rolagem da página.
 function markTable() {
@@ -176,6 +174,7 @@ function close() {
     document.body.classList.remove('sheet-is-open');
     highlighted = [];
     applyHighlight();
+    compactTable();
     openButton.focus();
   };
   if (!motion()) { finish(); return; }
@@ -247,9 +246,7 @@ sheet.addEventListener('input', event => {
   setScore(Number(field.dataset.match), pair);
 });
 // Mantém a aba em dia quando a tabela é redesenhada (placar, rodada, limpar tudo).
-standingsNow = standings();
-afterDraw.push(rows => {
-  standingsNow = rows;
+afterDraw.push(() => {
   if (sheet.hidden) return;
   if (current >= order().length) current = 0;
   draw();

@@ -34,7 +34,7 @@ O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, p
 - Atalhos de teclado para preenchimento dos placares;
 - Opções para limpar uma rodada ou toda a simulação;
 - Imagem da classificação para compartilhar;
-- No celular, aba de simulação que sobe de baixo, com botões de +/−, placares rápidos e uma mini tabela de cada time do jogo (ele, quem está acima e quem está abaixo);
+- No celular, aba de simulação que sobe de baixo, com botões de +/−, placares rápidos e a classificação compacta mostrando cada time do jogo com quem está acima e abaixo dele;
 - No celular, resumo das zonas com os escudos, que entram e saem com animação;
 - Alternância entre os modos claro e escuro.
 

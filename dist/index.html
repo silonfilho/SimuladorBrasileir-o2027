@@ -39,7 +39,6 @@
   <nav class="sheet-round" id="sheet-round" aria-label="Selecionar rodada"></nav>
   <div class="sheet-chips" id="sheet-chips" role="tablist" aria-label="Jogos da rodada"></div>
   <div class="sheet-game" id="sheet-game"></div>
-  <div class="sheet-mini" id="sheet-mini" aria-live="polite"></div>
   <div class="sheet-quick" id="sheet-quick"></div>
 </section>
 <dialog id="share-dialog" aria-labelledby="share-title">
@@ -215,7 +214,7 @@ function animateTable() {
   const children = [...$('table').children];
   const order = new Map();
   children.forEach((row, index) => { if (row.dataset.id !== undefined) order.set(row.dataset.id, index); });
-  if (lastRowOrder.size && !reduceMotion.matches) {
+  if (lastRowOrder.size && !reduceMotion.matches && !document.body.classList.contains('sheet-is-open')) {
     children.forEach((row, index) => {
       const before = lastRowOrder.get(row.dataset.id);
       if (before === undefined || before === index) return;
