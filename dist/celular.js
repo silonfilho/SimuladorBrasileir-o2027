@@ -120,7 +120,43 @@ function draw() {
   drawChips();
   drawGame();
   compactTable();
+  fit();
 }
+// Encaixa tudo na tela: a aba começa logo abaixo dos escudos das zonas e vai até o fim
+// da tela, sem rolagem. Se faltar espaço, as linhas da classificação ficam mais baixas.
+const root = document.documentElement;
+function fit() {
+  if (sheet.hidden) {
+    sheet.style.top = '';
+    sheet.classList.remove('is-roomy');
+    root.style.removeProperty('--compact-row');
+    root.classList.remove('sheet-lock');
+    return;
+  }
+  root.classList.add('sheet-lock');
+  window.scrollTo(0, 0);
+  sheet.style.top = '';
+  sheet.classList.remove('is-roomy');
+  const natural = sheet.offsetHeight;
+  const contentBottom = () => $('zone-summary').getBoundingClientRect().bottom + 8;
+  const setRow = row => root.style.setProperty('--compact-row', row + 'px');
+  setRow(27);
+  const extra = window.innerHeight - natural - contentBottom();
+  if (extra > 0) {
+    // Sobra espaço: as linhas da classificação crescem (até um limite) para preencher.
+    const rows = $('table').querySelectorAll('tr.is-near').length || 6;
+    setRow(Math.min(46, 27 + Math.floor(extra / rows)));
+  } else {
+    for (const row of [24, 21, 19]) {
+      setRow(row);
+      if (contentBottom() + natural <= window.innerHeight) break;
+    }
+  }
+  sheet.style.top = Math.min(contentBottom(), window.innerHeight - natural) + 'px';
+  // Ainda sobrando espaço na aba: versão maior do jogo, com os blocos espaçados por igual.
+  sheet.classList.toggle('is-roomy', sheet.offsetHeight - natural > 70);
+}
+addEventListener('resize', () => { if (!sheet.hidden) fit(); });
 // Destaca os clubes do jogo na classificação, sem mexer na rolagem da página.
 function markTable() {
   const [home, away] = schedule[state.round][matchAt(current)];
@@ -175,6 +211,7 @@ function close() {
     highlighted = [];
     applyHighlight();
     compactTable();
+    fit();
     openButton.focus();
   };
   if (!motion()) { finish(); return; }
@@ -233,8 +270,6 @@ sheet.addEventListener('click', event => {
     const match = matchAt(current);
     if (button.dataset.quick === 'clear') { setScore(match, ['', '']); return; }
     setScore(match, button.dataset.quick.split('-'));
-    // Placar rápido: passa sozinho para o próximo jogo.
-    if (current < order().length - 1) setTimeout(() => select(current + 1, 1), 260);
   }
 });
 sheet.addEventListener('input', event => {

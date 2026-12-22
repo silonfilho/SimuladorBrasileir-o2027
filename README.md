@@ -23,6 +23,7 @@ O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, p
 ## ⚙️ Funcionalidades
 
 - Simulação personalizada dos resultados das partidas;
+- Placares salvos no navegador: a simulação continua ao recarregar a página;
 - Atualização automática da classificação em tempo real;
 - Destaque na classificação dos dois clubes do jogo selecionado;
 - Animação dos clubes mudando de posição na tabela;
@@ -33,7 +34,7 @@ O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, p
 - Escudos dos clubes brasileiros;
 - Atalhos de teclado para preenchimento dos placares;
 - Opções para limpar uma rodada ou toda a simulação;
-- Imagem da classificação para compartilhar;
+- Imagem da classificação para compartilhar, pelo ícone no topo;
 - No celular, aba de simulação que sobe de baixo, com botões de +/−, placares rápidos e a classificação compacta mostrando cada time do jogo com quem está acima e abaixo dele;
 - No celular, resumo das zonas com os escudos, que entram e saem com animação;
 - Alternância entre os modos claro e escuro.

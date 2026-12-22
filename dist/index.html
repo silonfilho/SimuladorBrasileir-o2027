@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<div class="theme-bar"><h1 class="site-title divisions"><span class="site-name">Brasileirão2027</span></h1><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
+<div class="theme-bar"><h1 class="site-title divisions"><span class="site-name">Brasileirão2027</span></h1><button type="button" id="share-table" aria-label="Compartilhar tabela" title="Compartilhar tabela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
 <div class="grid">
 <section class="panel standings-panel" aria-labelledby="standings">
   <div class="scroll" tabindex="0">
@@ -20,7 +20,7 @@
   </div>
   <div class="legend" id="legend"></div>
   <div class="zone-summary" id="zone-summary" aria-label="Clubes em cada zona"></div>
-  <div class="table-actions"><button type="button" id="share-table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartilhar tabela</button></div>
+  <div class="table-actions"><button type="button" id="clear-all-mobile">Limpar tudo</button></div>
 </section>
 <section class="panel matches" aria-label="Jogos da rodada"><div class="panel-head round-head"><nav class="round-strip" id="round" aria-label="Selecionar rodada"></nav></div><form id="scores"><div id="fixtures"></div><div class="score-actions">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>
@@ -89,6 +89,23 @@ const zones = [
 const zone = position => zones.find(([end]) => position <= end);
 // Funções chamadas depois de cada desenho da classificação (resumo das zonas, aba do celular).
 const afterDraw = [];
+// Placares salvos no navegador: continuam lá ao recarregar a página.
+const storeKey = 'simulador2027-placares';
+try {
+  const saved = JSON.parse(localStorage.getItem(storeKey) ?? 'null');
+  if (saved && typeof saved === 'object') {
+    for (const [index, round] of Object.entries(saved.results ?? {})) {
+      const r = Number(index);
+      if (!Number.isInteger(r) || !schedule[r] || !Array.isArray(round) || round.length !== schedule[r].length) continue;
+      if (!round.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(v => v === '' || isGoal(v)))) continue;
+      state.results[r] = round.map(pair => [...pair]);
+    }
+    if (Number.isInteger(saved.round) && schedule[saved.round]) state.round = saved.round;
+  }
+} catch {}
+afterDraw.push(() => {
+  try { localStorage.setItem(storeKey, JSON.stringify({round: state.round, results: state.results})); } catch {}
+});
 const serieALegendLabels = {
   liberta: 'Libertadores',
   preliberta: 'Pré-Libertadores',
@@ -279,6 +296,7 @@ $('clear-round').onclick = () => {
   render();
 };
 const clearDialog = $('clear-dialog');
+$('clear-all-mobile').onclick = () => $('clear-all').click();
 $('clear-all').onclick = () => {
   clearDialog.returnValue = '';
   clearDialog.showModal();
