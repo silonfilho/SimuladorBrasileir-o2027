@@ -109,7 +109,7 @@ function realSelection() {
 }
 
 // ---------- Estado ----------
-const L = {selection: realSelection(), step: 'pre', leg: {E: 1, C: 1, G: 1}, scores: {}, pens: {}, lots: {},
+const L = {selection: realSelection(), step: 'pre', scores: {}, pens: {}, lots: {},
   e: [], c: [], groups: [], r16: null};
 const GROUPS = 'ABCDEFGH';
 const shuffle = list => {
@@ -327,7 +327,7 @@ const refLabel = ref => {
 };
 
 // ---------- Etapas ----------
-// As três fases preliminares ficam juntas na mesma página, cada uma com ida e volta.
+// As três fases preliminares ficam juntas na mesma página, com ida e volta lado a lado.
 const PHASES = [['E', '1ª fase'], ['C', '2ª fase'], ['G', '3ª fase']];
 const STEPS = [
   ['pre', 'Fases preliminares'],
@@ -369,14 +369,16 @@ function updateFresh() {
 }
 const arriving = (ref, key) => key && ref && ref.startsWith('W:') && fresh.has(ref.slice(2));
 
-function clubCell(ref, key, home) {
+function clubCell(ref, key, home, tie) {
   const label = key ? CLUBS[key].abbr : refLabel(ref);
   const title = key ? clubTitle(key) : label;
   const icon = crest(key);
+  const won = tie && key && tieResult(tie).winner === key;
   return '<span class="club ' + (home ? 'home' : 'away') + (key ? '' : ' is-pending') + (arriving(ref, key) ? ' is-arriving' : '') +
+    (won ? ' is-winner' : '') + (won && fresh.has(tie) ? ' is-advancing' : '') +
     '" title="' + esc(title) + '">' + (home ? esc(label) + icon : icon + esc(label)) + '</span>';
 }
-function fixtureCard({key, homeRef, awayRef, home, away, top, pens}) {
+function fixtureCard({key, homeRef, awayRef, home, away, top, pens, tie}) {
   const score = L.scores[key] ?? ['', ''];
   const ready = home && away;
   const field = side => '<input class="goal" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" data-k="' + key +
@@ -390,7 +392,7 @@ function fixtureCard({key, homeRef, awayRef, home, away, top, pens}) {
     penRow = '<span class="fixture-pens">Pênaltis</span>' + pf(0) + '<span class="versus">x</span>' + pf(1) + '<span></span>';
   }
   return '<div class="fixture lib-fixture"><span class="fixture-date"><span>' + top[0] + '</span><span>' + top[1] + '</span><span>' + (top[2] ?? '') + '</span></span>' +
-    clubCell(homeRef, home, true) + field(0) + '<span class="versus" aria-hidden="true">x</span>' + field(1) + clubCell(awayRef, away, false) +
+    clubCell(homeRef, home, true, tie) + field(0) + '<span class="versus" aria-hidden="true">x</span>' + field(1) + clubCell(awayRef, away, false, tie) +
     penRow + '</div>';
 }
 
@@ -410,17 +412,20 @@ function fixturesFor(step) {
     })).join('')).join('');
   }
   if (prefix === 'O' && !L.r16) return '<p class="lib-note">O sorteio das oitavas acontece quando a fase de grupos terminar.</p>';
-  const leg = Number(part);
-  return tieIds(prefix).map(id => {
-    const {first, second, refs} = tieSides(ties[id]);
-    const result = tieResult(id);
-    const [homeRef, awayRef] = leg === 1 ? refs : [refs[1], refs[0]];
-    const [home, away] = leg === 1 ? [first, second] : [second, first];
-    return fixtureCard({key: id + ':' + leg, homeRef, awayRef, home, away,
-      top: [id, leg === 1 ? 'Ida' : 'Volta', leg === 2 && result.agg && complete(L.scores[id + ':1']) ? 'Agregado ' + result.agg[1] + '-' + result.agg[0] : ''],
-      pens: leg === 2 && result.level ? id : null});
-  }).join('');
+  return tieIds(prefix).map(id => legCard(id, Number(part))).join('');
 }
+function legCard(id, leg) {
+  const {first, second, refs} = tieSides(ties[id]);
+  const result = tieResult(id);
+  const [homeRef, awayRef] = leg === 1 ? refs : [refs[1], refs[0]];
+  const [home, away] = leg === 1 ? [first, second] : [second, first];
+  const agg = leg === 2 && result.agg && complete(L.scores[id + ':1']) && complete(L.scores[id + ':2'])
+    ? 'Agregado ' + result.agg[1] + '-' + result.agg[0] : '';
+  return fixtureCard({key: id + ':' + leg, homeRef, awayRef, home, away, tie: leg === 2 ? id : null,
+    top: [id, leg === 1 ? 'Ida' : 'Volta', agg], pens: leg === 2 && result.level ? id : null});
+}
+// Fases preliminares: cada confronto numa linha, com a ida à esquerda e a volta à direita.
+const pairsFor = prefix => tieIds(prefix).map(id => '<div class="lib-pair">' + legCard(id, 1) + legCard(id, 2) + '</div>').join('');
 
 function tieSide(id, ref, key, winner) {
   const classes = 'lib-tie-club' + (winner && winner === key ? ' is-winner' : '') +
@@ -474,11 +479,6 @@ function bracketMarkup() {
 }
 const redrawButton = (stage, text) => canRedraw(stage)
   ? '<button type="button" class="lib-redraw" data-redraw="' + stage + '">' + text + '</button>' : '';
-function phaseSide(prefix) {
-  if (prefix === 'G') return tieListMarkup('G') +
-    '<p class="lib-note">Chaveamento fixo: C1 x C8, C2 x C7, C3 x C6 e C4 x C5. Os vencedores vão para a fase de grupos; os perdedores, para a Sul-Americana.</p>';
-  return tieListMarkup(prefix) + redrawButton(prefix, 'Sortear de novo');
-}
 function mainSide(step) {
   if (step.startsWith('R:')) return groupsMarkup() + redrawButton('R', 'Sortear os grupos de novo');
   return bracketMarkup() + (L.r16 ? redrawButton('O', 'Sortear as oitavas de novo') : '');
@@ -495,20 +495,17 @@ function stepNav() {
       '<option value="' + id + '"' + (id === L.step ? ' selected' : '') + '>' + label + '</option>').join('') +
     '</select>' + arrowButton('data-step="' + (next ? next[0] : '') + '"', 'Próxima etapa', RIGHT, !next);
 }
-// Setas de cada fase preliminar: trocam entre ida e volta.
-function phaseNav(prefix, title) {
-  const leg = L.leg[prefix];
-  return arrowButton('data-phase="' + prefix + '" data-leg="1"', 'Ida da ' + title, LEFT, leg === 1) +
-    '<span aria-current="true">' + title + ' · ' + (leg === 1 ? 'Ida' : 'Volta') + '</span>' +
-    arrowButton('data-phase="' + prefix + '" data-leg="2"', 'Volta da ' + title, RIGHT, leg === 2);
-}
 const trash = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>';
 const playBlock = (id, clearLabel) => '<div class="grid lib-play"><div class="panel lib-side" id="lib-side-' + id + '" aria-live="polite"></div>' +
   '<div class="panel matches"><div class="lib-fixtures" id="lib-fix-' + id + '"></div><div class="score-actions">' + trash +
   '<button type="button" data-clear="' + id + '">' + clearLabel + '</button></div></div></div>';
 const preSkeleton = () => PHASES.map(([prefix, title]) => '<section class="lib-phase" aria-label="' + title + '">' +
-  '<nav class="round-strip lib-phase-nav" id="lib-pnav-' + prefix + '" aria-label="Ida e volta da ' + title + '"></nav>' +
-  playBlock(prefix, 'Limpar rodada') + '</section>').join('');
+  '<h2 class="lib-phase-title">' + title + '</h2><div class="lib-legs-head" aria-hidden="true"><span>Ida</span><span>Volta</span></div>' +
+  '<div class="lib-fixtures lib-pairs" id="lib-fix-' + prefix + '"></div><div class="score-actions" id="lib-act-' + prefix + '"></div></section>').join('');
+// Limpar a fase e, enquanto nada foi jogado, sortear de novo.
+const phaseActions = prefix => trash + (prefix !== 'G' && canRedraw(prefix)
+  ? '<button type="button" data-redraw="' + prefix + '">Sortear de novo</button>' : '') +
+  '<button type="button" data-clear="' + prefix + '">Limpar fase</button>';
 
 // Desenha um bloco de jogos só se algo além dos próprios placares mudou (pênaltis, agregado, clubes).
 let layout = '';
@@ -535,10 +532,9 @@ function render(focus) {
     shapes = {};
   }
   if (wanted === 'pre') {
-    PHASES.forEach(([prefix, title]) => {
-      el('lib-pnav-' + prefix).innerHTML = phaseNav(prefix, title);
-      el('lib-side-' + prefix).innerHTML = phaseSide(prefix);
-      paint('lib-fix-' + prefix, fixturesFor(prefix + ':' + L.leg[prefix]), focus);
+    PHASES.forEach(([prefix]) => {
+      el('lib-act-' + prefix).innerHTML = phaseActions(prefix);
+      paint('lib-fix-' + prefix, pairsFor(prefix), focus);
     });
   } else {
     el('lib-side-main').innerHTML = mainSide(L.step);
@@ -551,7 +547,6 @@ function start() {
   L.lots = {};
   shuffle(Object.keys(CLUBS)).forEach((key, i) => { L.lots[key] = i; });
   L.scores = {}; L.pens = {}; L.r16 = null;
-  L.leg = {E: 1, C: 1, G: 1};
   drawFirstStage(); drawSecondStage(); drawGroups();
   L.step = 'pre';
   lastWinners = null;
@@ -572,11 +567,7 @@ el('lib-view').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
   if (button.dataset.step !== undefined) { go(button.dataset.step); el('lib-nav').querySelector('button[aria-label="' + button.getAttribute('aria-label') + '"]')?.focus(); }
-  else if (button.dataset.phase) {
-    L.leg[button.dataset.phase] = Number(button.dataset.leg);
-    render();
-    el('lib-pnav-' + button.dataset.phase).querySelector('button:not(:disabled)')?.focus();
-  } else if (button.dataset.redraw) {
+  else if (button.dataset.redraw) {
     const stage = button.dataset.redraw;
     if (stage === 'E') drawFirstStage(); else if (stage === 'C') drawSecondStage();
     else if (stage === 'R') { drawGroups(); L.r16 = null; } else if (stage === 'O') drawRoundOf16();
@@ -605,8 +596,8 @@ el('lib-scores').addEventListener('input', event => {
   render(field.dataset.pen ? 'input[data-pen="' + key + '"][data-s="' + field.dataset.s + '"]'
     : 'input[data-k="' + key + '"][data-s="' + field.dataset.s + '"]');
 });
-// Enter no placar do visitante passa para o próximo campo. No fim da ida vai para a volta;
-// no fim da volta, para a fase seguinte (ou para a próxima etapa).
+// Enter no placar do visitante passa para o próximo campo; no fim de uma fase preliminar,
+// para a fase seguinte; no fim da etapa, para a próxima etapa.
 el('lib-scores').addEventListener('keydown', event => {
   const field = event.target;
   if (event.key !== 'Enter' || event.isComposing || !field.matches('input.goal[data-s="1"]')) return;
@@ -618,9 +609,8 @@ el('lib-scores').addEventListener('keydown', event => {
   if (next) { next.focus(); next.select(); return; }
   if (L.step === 'pre') {
     const prefix = box.id.slice(-1);
-    if (L.leg[prefix] === 1) { L.leg[prefix] = 2; render(); focusFirst(el('lib-fix-' + prefix)); return; }
     const following = PHASES[PHASES.findIndex(([p]) => p === prefix) + 1];
-    if (following) { L.leg[following[0]] = 1; render(); focusFirst(el('lib-fix-' + following[0])); return; }
+    if (following) { focusFirst(el('lib-fix-' + following[0])); return; }
   }
   const index = STEPS.findIndex(([id]) => id === L.step);
   if (!STEPS[index + 1]) return;

@@ -235,8 +235,25 @@ tbody tr.is-moving { position: relative; z-index: 1; }
   font-size: 12px;
   font-weight: 700;
 }
-.lib-phase + .lib-phase { margin-top: 22px; }
-.lib-phase-nav { margin-bottom: 8px; }
+.lib-phase + .lib-phase { margin-top: 28px; }
+.lib-phase-title { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 13px; font-weight: 700; text-align: center; text-transform: uppercase; }
+.lib-legs-head, .lib-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(20px, 5vw, 56px); }
+.lib-legs-head { padding: 8px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.lib-pair { align-items: stretch; }
+.lib-pair .fixture-date { padding-inline: 4%; }
+/* No computador o cabeçalho já diz Ida/Volta: some com a repetição em cada jogo */
+.lib-pair .fixture-date span:nth-child(2),
+.lib-pair .fixture + .fixture .fixture-date span:first-child { visibility: hidden; }
+.lib-pairs + .score-actions { margin-top: 2px; }
+.club.is-winner { color: var(--accent); font-weight: 700; }
+.club.is-advancing { animation: lib-glow 1.8s ease-out, lib-pop .5s ease-out; border-radius: 4px; }
+@media (max-width: 700px) {
+  .lib-legs-head { display: none; }
+  .lib-pair { grid-template-columns: minmax(0, 1fr); }
+  .lib-pair .fixture-date span:nth-child(2),
+  .lib-pair .fixture + .fixture .fixture-date span:first-child { visibility: visible; }
+  .lib-pair + .lib-pair { margin-top: 10px; }
+}
 .lib-fixtures .fixture:hover,
 .lib-fixtures .fixture:focus-within { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .lib-heading { margin: 12px 0 2px; color: var(--muted); font-size: 10px; font-weight: 400; text-transform: uppercase; }
@@ -265,7 +282,7 @@ tbody tr.is-moving { position: relative; z-index: 1; }
 .is-arriving { animation: lib-arrive .7s cubic-bezier(.2, .8, .2, 1) .15s both, lib-glow 1.8s ease-out .15s; border-radius: 4px; }
 .lib-champion.is-new { animation: lib-arrive .8s cubic-bezier(.2, .8, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .lib-tie-club.is-advancing, .is-arriving, .lib-champion.is-new { animation: lib-glow 1.8s ease-out; }
+  .lib-tie-club.is-advancing, .club.is-advancing, .is-arriving, .lib-champion.is-new { animation: lib-glow 1.8s ease-out; }
 }
 .lib-tie-score { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lib-tie-score small { display: block; color: var(--muted); font-size: 10px; font-weight: 400; }
