@@ -21,7 +21,7 @@ O projeto reúne a Série A, com a tabela oficial de jogos da temporada, e a Cop
 | Série A | 20 | 38 rodadas de pontos corridos |
 | Libertadores | 47 | 1ª, 2ª e 3ª fases, grupos e mata-mata |
 
-Na Libertadores, antes de simular, dá para escolher quem ocupa cada vaga de cada país (já vem com os classificados reais de 2027). Os sorteios seguem as restrições da CONMEBOL. Os clubes sem escudo próprio aparecem com um ícone de escudo.
+A Libertadores já começa com os 47 classificados reais de 2027. As três fases preliminares ficam na mesma página, cada uma com ida e volta, e o time que passa de fase ganha uma animação. Os sorteios seguem as restrições da CONMEBOL. Os clubes sem escudo próprio aparecem com um ícone de escudo.
 
 ## ⚙️ Funcionalidades
 

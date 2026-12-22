@@ -225,18 +225,8 @@ tbody tr.is-moving { position: relative; z-index: 1; }
   cursor: pointer;
 }
 .lib-nav select option { text-transform: none; font-weight: 400; background: var(--paper); color: var(--ink); }
-.lib-intro { margin: 2px 0 12px; color: var(--muted); font-size: 13px; }
-.lib-countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-.lib-country { display: grid; align-content: start; gap: 6px; margin: 0; padding: 6px 10px 10px; border: 1px solid var(--rule); border-radius: 6px; }
-.lib-country legend { padding: 0 4px; font-size: 13px; font-weight: 700; }
-.lib-berth { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
-.lib-berth small { display: block; font-size: 10px; }
-.lib-berth select { width: 100%; min-width: 0; height: 26px; border: 1px solid var(--field-border); border-radius: 4px; background: var(--field); color: var(--ink); font-size: 12px; }
-.lib-berth select:disabled { opacity: .75; }
-.lib-berth.is-duplicate select { border-color: var(--drop); color: var(--drop); }
-.lib-error { color: var(--drop); font-size: 12px; }
-.lib-setup-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
-.lib-setup-actions button, .lib-redraw {
+.lib-redraw {
+  margin-top: 10px;
   padding: 6px 14px;
   border: 1px solid var(--accent);
   border-radius: 999px;
@@ -245,9 +235,10 @@ tbody tr.is-moving { position: relative; z-index: 1; }
   font-size: 12px;
   font-weight: 700;
 }
-.lib-setup-actions .lib-primary { background: var(--accent); color: var(--paper); }
-.lib-setup-actions button:disabled { opacity: .45; cursor: not-allowed; }
-.lib-redraw { margin-top: 10px; }
+.lib-phase + .lib-phase { margin-top: 22px; }
+.lib-phase-nav { margin-bottom: 8px; }
+.lib-fixtures .fixture:hover,
+.lib-fixtures .fixture:focus-within { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .lib-heading { margin: 12px 0 2px; color: var(--muted); font-size: 10px; font-weight: 400; text-transform: uppercase; }
 .lib-heading:first-child { margin-top: 0; }
 .lib-ties { margin: 0; padding: 0; list-style: none; }
@@ -265,7 +256,17 @@ tbody tr.is-moving { position: relative; z-index: 1; }
 .lib-tie-club:nth-child(2) { flex-direction: row-reverse; text-align: right; }
 .lib-tie-club span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-tie-club img, .lib-tie-club .crest-generic { width: 18px; height: 18px; flex: none; object-fit: contain; }
-.lib-tie-club.is-winner { font-weight: 700; }
+.lib-tie-club.is-winner { font-weight: 700; color: var(--accent); }
+/* Animação de quem passa de fase: o vencedor brilha e chega na fase seguinte */
+@keyframes lib-glow { from { background-color: color-mix(in srgb, var(--accent) 40%, transparent); } to { background-color: transparent; } }
+@keyframes lib-arrive { from { opacity: 0; transform: translateY(-10px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes lib-pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.lib-tie-club.is-advancing { animation: lib-glow 1.8s ease-out, lib-pop .5s ease-out; border-radius: 4px; }
+.is-arriving { animation: lib-arrive .7s cubic-bezier(.2, .8, .2, 1) .15s both, lib-glow 1.8s ease-out .15s; border-radius: 4px; }
+.lib-champion.is-new { animation: lib-arrive .8s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .lib-tie-club.is-advancing, .is-arriving, .lib-champion.is-new { animation: lib-glow 1.8s ease-out; }
+}
 .lib-tie-score { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lib-tie-score small { display: block; color: var(--muted); font-size: 10px; font-weight: 400; }
 .lib-note { margin: 8px 0; color: var(--muted); font-size: 12px; }

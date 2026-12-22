@@ -1,5 +1,5 @@
 'use strict';
-// Simulador da Libertadores 2027: seleção dos clubes por país, fases preliminares,
+// Simulador da Libertadores 2027, com os 47 classificados reais: fases preliminares,
 // fase de grupos e mata-mata, seguindo o regulamento da CONMEBOL.
 (() => {
 const el = id => document.getElementById(id);
@@ -78,7 +78,6 @@ COUNTRIES.forEach((country, ci) => country.clubs.forEach(([name, abbr, rank, cre
   CLUBS[country.id + ':' + i] = {key: country.id + ':' + i, country: country.id, name, abbr, rank, crest, order: ci * 100 + i};
 }));
 const clubByName = (country, name) => Object.values(CLUBS).find(c => c.country === country && c.name === name).key;
-const stageNames = {G: 'Grupos', C: '2ª fase', E: '1ª fase'};
 
 // Vagas: os dois campeões de 2026 e as vagas de cada país, na ordem do regulamento.
 const BERTHS = [
@@ -110,7 +109,7 @@ function realSelection() {
 }
 
 // ---------- Estado ----------
-const L = {selection: realSelection(), started: false, step: 'sel', scores: {}, pens: {}, lots: {},
+const L = {selection: realSelection(), step: 'pre', leg: {E: 1, C: 1, G: 1}, scores: {}, pens: {}, lots: {},
   e: [], c: [], groups: [], r16: null};
 const GROUPS = 'ABCDEFGH';
 const shuffle = list => {
@@ -328,11 +327,10 @@ const refLabel = ref => {
 };
 
 // ---------- Etapas ----------
+// As três fases preliminares ficam juntas na mesma página, cada uma com ida e volta.
+const PHASES = [['E', '1ª fase'], ['C', '2ª fase'], ['G', '3ª fase']];
 const STEPS = [
-  ['sel', 'Seleção de clubes'],
-  ['E:1', '1ª fase · Ida'], ['E:2', '1ª fase · Volta'],
-  ['C:1', '2ª fase · Ida'], ['C:2', '2ª fase · Volta'],
-  ['G:1', '3ª fase · Ida'], ['G:2', '3ª fase · Volta'],
+  ['pre', 'Fases preliminares'],
   ...[1, 2, 3, 4, 5, 6].map(r => ['R:' + r, 'Grupos · ' + r + 'ª rodada']),
   ['O:1', 'Oitavas · Ida'], ['O:2', 'Oitavas · Volta'],
   ['Q:1', 'Quartas · Ida'], ['Q:2', 'Quartas · Volta'],
@@ -359,51 +357,24 @@ const crest = key => key && CLUBS[key].crest ? '<img src="' + CLUBS[key].crest +
 const esc = text => String(text).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
 const clubTitle = key => CLUBS[key].name + ' (' + COUNTRIES.find(c => c.id === CLUBS[key].country).name + ')';
 
-function setupMarkup() {
-  const counts = {};
-  Object.values(L.selection).forEach(key => { counts[key] = (counts[key] ?? 0) + 1; });
-  const option = (key, selected) => '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + esc(CLUBS[key].name) + '</option>';
-  const select = (berth, keys) => {
-    const value = L.selection[berth.id];
-    const dup = counts[value] > 1;
-    return '<label class="lib-berth' + (dup ? ' is-duplicate' : '') + '"><span>' + esc(berth.label.replace(/^[A-Z]{3} /, 'Vaga ')) +
-      ' <small>' + stageNames[berth.stage] + '</small></span><select data-berth="' + berth.id + '"' + (L.started ? ' disabled' : '') + '>' +
-      keys.map(key => option(key, value)).join('') + '</select></label>';
-  };
-  const allGrouped = COUNTRIES.map(country => '<optgroup label="' + country.name + '">' +
-    Object.values(CLUBS).filter(c => c.country === country.id).map(c => option(c.key, null)).join('') + '</optgroup>');
-  const champion = berth => {
-    const value = L.selection[berth.id];
-    const dup = counts[value] > 1;
-    return '<label class="lib-berth' + (dup ? ' is-duplicate' : '') + '"><span>' + berth.label + '</span><select data-berth="' + berth.id + '"' +
-      (L.started ? ' disabled' : '') + '>' + allGrouped.join('').replace('value="' + value + '"', 'value="' + value + '" selected') + '</select></label>';
-  };
-  const duplicates = Object.keys(counts).filter(key => counts[key] > 1);
-  return '<div class="lib-setup">' +
-    '<p class="lib-intro">' + (L.started
-      ? 'A simulação já começou com estes clubes. Para trocar, clique em <strong>Nova simulação</strong>.'
-      : 'Escolha quem ocupa cada vaga. A lista já vem com os 47 classificados reais da Libertadores 2027.') + '</p>' +
-    '<div class="lib-countries">' +
-    '<fieldset class="lib-country"><legend>Campeões 2026</legend>' + champion(BERTHS[0]) + champion(BERTHS[1]) + '</fieldset>' +
-    COUNTRIES.map(country => '<fieldset class="lib-country"><legend>' + country.name + '</legend>' +
-      BERTHS.filter(b => b.country === country.id).map(b => select(b, Object.keys(CLUBS).filter(k => CLUBS[k].country === country.id))).join('') +
-      '</fieldset>').join('') +
-    '</div>' +
-    (duplicates.length ? '<p class="lib-error" role="alert">' + duplicates.map(k => esc(CLUBS[k].name)).join(', ') +
-      (duplicates.length > 1 ? ' estão' : ' está') + ' em mais de uma vaga.</p>' : '') +
-    '<div class="lib-setup-actions">' +
-    (L.started ? '<button type="button" id="lib-new">Nova simulação</button><button type="button" class="lib-primary" data-go="E:1">Ir para a 1ª fase</button>'
-      : '<button type="button" id="lib-real">Restaurar classificados reais</button><button type="button" class="lib-primary" id="lib-start"' +
-        (duplicates.length ? ' disabled' : '') + '>Começar simulação</button>') +
-    '</div></div>';
+// Animação: confrontos que acabaram de ganhar um vencedor desde o último desenho.
+// O vencedor brilha no confronto e "chega" no lugar do "Venc. X" da fase seguinte.
+let lastWinners = null;
+let fresh = new Set();
+function updateFresh() {
+  const now = {};
+  Object.keys(ties).forEach(id => { now[id] = tieResult(id).winner; });
+  fresh = new Set(lastWinners ? Object.keys(now).filter(id => now[id] && now[id] !== lastWinners[id]) : []);
+  lastWinners = now;
 }
+const arriving = (ref, key) => key && ref && ref.startsWith('W:') && fresh.has(ref.slice(2));
 
 function clubCell(ref, key, home) {
   const label = key ? CLUBS[key].abbr : refLabel(ref);
   const title = key ? clubTitle(key) : label;
   const icon = crest(key);
-  return '<span class="club ' + (home ? 'home' : 'away') + (key ? '' : ' is-pending') + '" title="' + esc(title) + '">' +
-    (home ? esc(label) + icon : icon + esc(label)) + '</span>';
+  return '<span class="club ' + (home ? 'home' : 'away') + (key ? '' : ' is-pending') + (arriving(ref, key) ? ' is-arriving' : '') +
+    '" title="' + esc(title) + '">' + (home ? esc(label) + icon : icon + esc(label)) + '</span>';
 }
 function fixtureCard({key, homeRef, awayRef, home, away, top, pens}) {
   const score = L.scores[key] ?? ['', ''];
@@ -427,9 +398,8 @@ function fixturesFor(step) {
   if (step === 'F') {
     const tie = ties.F, result = tieResult('F');
     const {first, second} = tieSides(tie);
-    const showPens = result.level;
     return fixtureCard({key: 'F', homeRef: tie.pair[0], awayRef: tie.pair[1], home: first, away: second,
-      top: ['Final', 'Jogo único', '27/11/2027'], pens: showPens ? 'F' : null});
+      top: ['Final', 'Jogo único', '27/11/2027'], pens: result.level ? 'F' : null});
   }
   const [prefix, part] = step.split(':');
   if (prefix === 'R') {
@@ -452,21 +422,26 @@ function fixturesFor(step) {
   }).join('');
 }
 
+function tieSide(id, ref, key, winner) {
+  const classes = 'lib-tie-club' + (winner && winner === key ? ' is-winner' : '') +
+    (winner && winner === key && fresh.has(id) ? ' is-advancing' : '') + (arriving(ref, key) ? ' is-arriving' : '');
+  return '<span class="' + classes + '" title="' + esc(key ? clubTitle(key) : refLabel(ref)) + '">' + crest(key) +
+    '<span>' + esc(key ? CLUBS[key].name : refLabel(ref)) + '</span></span>';
+}
 function tieListMarkup(prefix, title) {
   const rows = tieIds(prefix).map(id => {
     const tie = ties[id];
     if (!tie) return '';
     const {first, second, refs} = tieSides(tie);
     const result = tieResult(id);
-    const side = (ref, key) => '<span class="lib-tie-club' + (result.winner && result.winner === key ? ' is-winner' : '') + '" title="' +
-      esc(key ? clubTitle(key) : refLabel(ref)) + '">' + crest(key) + '<span>' + esc(key ? CLUBS[key].name : refLabel(ref)) + '</span></span>';
     const pens = L.pens[id];
     const score = result.agg && (result.partial || result.winner || result.level)
       ? result.agg[0] + ' - ' + result.agg[1] + (result.level && complete(pens) ? ' <small>(pên. ' + pens[1] + '-' + pens[0] + ')</small>' : '')
       : 'x';
-    return '<li><span class="lib-tie-id">' + id + '</span>' + side(refs[0], first) + '<span class="lib-tie-score">' + score + '</span>' + side(refs[1], second) + '</li>';
+    return '<li><span class="lib-tie-id">' + id + '</span>' + tieSide(id, refs[0], first, result.winner) +
+      '<span class="lib-tie-score">' + score + '</span>' + tieSide(id, refs[1], second, result.winner) + '</li>';
   }).join('');
-  return '<h2 class="lib-heading">' + title + '</h2><ol class="lib-ties">' + rows + '</ol>';
+  return (title ? '<h2 class="lib-heading">' + title + '</h2>' : '') + '<ol class="lib-ties">' + rows + '</ol>';
 }
 function groupsMarkup() {
   return '<div class="lib-groups">' + L.groups.map((group, g) => {
@@ -476,8 +451,9 @@ function groupsMarkup() {
         const zone = i < 2 ? 'accent' : i === 2 ? 'sulamericana' : 'none';
         const label = i < 2 ? 'Oitavas de final' : i === 2 ? 'Playoffs da Sul-Americana' : 'Eliminado';
         const name = row.club ? CLUBS[row.club].name : refLabel(row.ref);
-        return '<tr><td class="pos" style="--zone:var(--' + zone + ')" title="' + label + '">' + (i + 1) + '</td><th scope="row"><span class="team-name">' +
-          crest(row.club) + '<span title="' + esc(row.club ? clubTitle(row.club) : name) + '">' + esc(name) + '</span></span></th><td>' + row.p + '</td><td>' + row.j + '</td><td>' + row.sg + '</td></tr>';
+        return '<tr><td class="pos" style="--zone:var(--' + zone + ')" title="' + label + '">' + (i + 1) + '</td><th scope="row"><span class="team-name' +
+          (arriving(row.ref, row.club) ? ' is-arriving' : '') + '">' + crest(row.club) + '<span title="' + esc(row.club ? clubTitle(row.club) : name) + '">' +
+          esc(name) + '</span></span></th><td>' + row.p + '</td><td>' + row.j + '</td><td>' + row.sg + '</td></tr>';
       }).join('') + '</tbody></table>';
   }).join('') + '</div><div class="legend"><span class="legend-oitavas">Oitavas de final</span><span class="legend-sulamericana">Playoffs da Sul-Americana</span></div>';
 }
@@ -487,119 +463,133 @@ function bracketMarkup() {
       'Líderes e segundos colocados se cruzam, e times do mesmo grupo não podem se enfrentar.</p>';
   }
   const final = tieResult('F');
-  const champion = final.winner ? '<p class="lib-champion">' + crest(final.winner) + '<span>Campeão da Libertadores 2027<strong>' +
-    esc(CLUBS[final.winner].name) + '</strong></span></p>' : '';
-  const finalRow = (() => {
-    const {first, second} = tieSides(ties.F);
-    const score = L.scores.F;
-    const pens = L.pens.F;
-    const side = (ref, key) => '<span class="lib-tie-club' + (final.winner && final.winner === key ? ' is-winner' : '') + '">' + crest(key) +
-      '<span>' + esc(key ? CLUBS[key].name : refLabel(ref)) + '</span></span>';
-    const text = complete(score) ? score[0] + ' - ' + score[1] + (final.level && complete(pens) ? ' <small>(pên. ' + pens[0] + '-' + pens[1] + ')</small>' : '') : 'x';
-    return '<h2 class="lib-heading">Final</h2><ol class="lib-ties"><li><span class="lib-tie-id">F</span>' + side('W:S1', first) +
-      '<span class="lib-tie-score">' + text + '</span>' + side('W:S2', second) + '</li></ol>';
-  })();
+  const champion = final.winner ? '<p class="lib-champion' + (fresh.has('F') ? ' is-new' : '') + '">' + crest(final.winner) +
+    '<span>Campeão da Libertadores 2027<strong>' + esc(CLUBS[final.winner].name) + '</strong></span></p>' : '';
+  const {first, second} = tieSides(ties.F);
+  const score = L.scores.F, pens = L.pens.F;
+  const text = complete(score) ? score[0] + ' - ' + score[1] + (final.level && complete(pens) ? ' <small>(pên. ' + pens[0] + '-' + pens[1] + ')</small>' : '') : 'x';
+  const finalRow = '<h2 class="lib-heading">Final</h2><ol class="lib-ties"><li><span class="lib-tie-id">F</span>' + tieSide('F', 'W:S1', first, final.winner) +
+    '<span class="lib-tie-score">' + text + '</span>' + tieSide('F', 'W:S2', second, final.winner) + '</li></ol>';
   return champion + tieListMarkup('O', 'Oitavas de final') + tieListMarkup('Q', 'Quartas de final') + tieListMarkup('S', 'Semifinais') + finalRow;
 }
-
-function sidePanel(step) {
-  const prefix = step.split(':')[0];
-  const redraw = (stage, text) => L.started && canRedraw(stage)
-    ? '<button type="button" class="lib-redraw" data-redraw="' + stage + '">' + text + '</button>' : '';
-  if (prefix === 'E') return tieListMarkup('E', '1ª fase') + redraw('E', 'Sortear de novo');
-  if (prefix === 'C') return tieListMarkup('C', '2ª fase') + redraw('C', 'Sortear de novo');
-  if (prefix === 'G') return tieListMarkup('G', '3ª fase') +
-    '<p class="lib-note">Chaveamento fixo: C1 x C8, C2 x C7, C3 x C6 e C4 x C5. Os perdedores vão para a fase de grupos da Sul-Americana.</p>';
-  if (prefix === 'R') return groupsMarkup() + redraw('R', 'Sortear os grupos de novo');
-  return bracketMarkup() + (L.r16 ? redraw('O', 'Sortear as oitavas de novo') : '');
+const redrawButton = (stage, text) => canRedraw(stage)
+  ? '<button type="button" class="lib-redraw" data-redraw="' + stage + '">' + text + '</button>' : '';
+function phaseSide(prefix) {
+  if (prefix === 'G') return tieListMarkup('G') +
+    '<p class="lib-note">Chaveamento fixo: C1 x C8, C2 x C7, C3 x C6 e C4 x C5. Os vencedores vão para a fase de grupos; os perdedores, para a Sul-Americana.</p>';
+  return tieListMarkup(prefix) + redrawButton(prefix, 'Sortear de novo');
+}
+function mainSide(step) {
+  if (step.startsWith('R:')) return groupsMarkup() + redrawButton('R', 'Sortear os grupos de novo');
+  return bracketMarkup() + (L.r16 ? redrawButton('O', 'Sortear as oitavas de novo') : '');
 }
 
+const arrowButton = (attrs, label, path, disabled) => '<button type="button" ' + attrs + ' aria-label="' + label + '"' +
+  (disabled ? ' disabled' : '') + '><svg viewBox="0 0 12 16" aria-hidden="true"><path d="' + path + '"/></svg></button>';
+const LEFT = 'M9 1 L2 8 L9 15', RIGHT = 'M3 1 L10 8 L3 15';
 function stepNav() {
   const index = STEPS.findIndex(([id]) => id === L.step);
-  const arrow = (offset, label, path) => {
-    const target = STEPS[index + offset];
-    const disabled = !target || (!L.started && target[0] !== 'sel');
-    return '<button type="button" data-step="' + (target ? target[0] : '') + '" aria-label="' + label + '"' + (disabled ? ' disabled' : '') +
-      '><svg viewBox="0 0 12 16" aria-hidden="true"><path d="' + path + '"/></svg></button>';
-  };
-  return arrow(-1, 'Etapa anterior', 'M9 1 L2 8 L9 15') +
+  const prev = STEPS[index - 1], next = STEPS[index + 1];
+  return arrowButton('data-step="' + (prev ? prev[0] : '') + '"', 'Etapa anterior', LEFT, !prev) +
     '<select id="lib-step" aria-label="Escolher etapa">' + STEPS.map(([id, label]) =>
-      '<option value="' + id + '"' + (id === L.step ? ' selected' : '') + (!L.started && id !== 'sel' ? ' disabled' : '') + '>' + label + '</option>').join('') +
-    '</select>' + arrow(1, 'Próxima etapa', 'M3 1 L10 8 L3 15');
+      '<option value="' + id + '"' + (id === L.step ? ' selected' : '') + '>' + label + '</option>').join('') +
+    '</select>' + arrowButton('data-step="' + (next ? next[0] : '') + '"', 'Próxima etapa', RIGHT, !next);
 }
+// Setas de cada fase preliminar: trocam entre ida e volta.
+function phaseNav(prefix, title) {
+  const leg = L.leg[prefix];
+  return arrowButton('data-phase="' + prefix + '" data-leg="1"', 'Ida da ' + title, LEFT, leg === 1) +
+    '<span aria-current="true">' + title + ' · ' + (leg === 1 ? 'Ida' : 'Volta') + '</span>' +
+    arrowButton('data-phase="' + prefix + '" data-leg="2"', 'Volta da ' + title, RIGHT, leg === 2);
+}
+const trash = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>';
+const playBlock = (id, clearLabel) => '<div class="grid lib-play"><div class="panel lib-side" id="lib-side-' + id + '" aria-live="polite"></div>' +
+  '<div class="panel matches"><div class="lib-fixtures" id="lib-fix-' + id + '"></div><div class="score-actions">' + trash +
+  '<button type="button" data-clear="' + id + '">' + clearLabel + '</button></div></div></div>';
+const preSkeleton = () => PHASES.map(([prefix, title]) => '<section class="lib-phase" aria-label="' + title + '">' +
+  '<nav class="round-strip lib-phase-nav" id="lib-pnav-' + prefix + '" aria-label="Ida e volta da ' + title + '"></nav>' +
+  playBlock(prefix, 'Limpar rodada') + '</section>').join('');
 
-let lastFixturesShape = '';
+// Desenha um bloco de jogos só se algo além dos próprios placares mudou (pênaltis, agregado, clubes).
+let layout = '';
+let shapes = {};
+function paint(id, html, focus) {
+  const shape = html.replace(/ value="[^"]*"/g, '');
+  if (shapes[id] === shape) return;
+  shapes[id] = shape;
+  const box = el(id);
+  box.innerHTML = html;
+  const field = focus && box.querySelector(focus);
+  if (field) { field.focus(); const end = field.value.length; field.setSelectionRange(end, end); }
+}
 function render(focus) {
-  if (L.started) {
-    buildTies();
-    // Quando os grupos terminam, sorteia as oitavas.
-    if (!L.r16 && overallSeeds()) { drawRoundOf16(); buildTies(); }
-  }
+  buildTies();
+  // Quando os grupos terminam, sorteia as oitavas.
+  if (!L.r16 && overallSeeds()) { drawRoundOf16(); buildTies(); }
+  updateFresh();
   el('lib-nav').innerHTML = stepNav();
-  const setup = L.step === 'sel';
-  el('lib-setup-view').hidden = !setup;
-  el('lib-play-view').hidden = setup;
-  if (setup) { el('lib-setup-view').innerHTML = setupMarkup(); lastFixturesShape = ''; return; }
-  el('lib-side').innerHTML = sidePanel(L.step);
-  // Só redesenha os jogos se algo além dos próprios placares mudou (pênaltis, agregado, clubes).
-  const html = fixturesFor(L.step);
-  const shape = L.step + html.replace(/ value="[^"]*"/g, '');
-  if (shape === lastFixturesShape) return;
-  lastFixturesShape = shape;
-  el('lib-fixtures').innerHTML = html;
-  if (focus) {
-    const field = el('lib-fixtures').querySelector(focus);
-    if (field) { field.focus(); const end = field.value.length; field.setSelectionRange(end, end); }
+  const wanted = L.step === 'pre' ? 'pre' : 'main';
+  if (layout !== wanted) {
+    el('lib-body').innerHTML = wanted === 'pre' ? preSkeleton() : playBlock('main', 'Limpar etapa');
+    layout = wanted;
+    shapes = {};
+  }
+  if (wanted === 'pre') {
+    PHASES.forEach(([prefix, title]) => {
+      el('lib-pnav-' + prefix).innerHTML = phaseNav(prefix, title);
+      el('lib-side-' + prefix).innerHTML = phaseSide(prefix);
+      paint('lib-fix-' + prefix, fixturesFor(prefix + ':' + L.leg[prefix]), focus);
+    });
+  } else {
+    el('lib-side-main').innerHTML = mainSide(L.step);
+    paint('lib-fix-main', fixturesFor(L.step), focus);
   }
 }
 
 // ---------- Ações ----------
 function start() {
-  lastFixturesShape = '';
   L.lots = {};
   shuffle(Object.keys(CLUBS)).forEach((key, i) => { L.lots[key] = i; });
   L.scores = {}; L.pens = {}; L.r16 = null;
+  L.leg = {E: 1, C: 1, G: 1};
   drawFirstStage(); drawSecondStage(); drawGroups();
-  L.started = true;
-  L.step = 'E:1';
-  render();
+  L.step = 'pre';
+  lastWinners = null;
 }
 function go(step) {
-  if (!step || (!L.started && step !== 'sel')) return;
+  if (!step || !STEPS.some(([id]) => id === step)) return;
   L.step = step;
   render();
-  el('lib-nav').querySelector('select').focus();
 }
+const focusFirst = box => {
+  const first = box && box.querySelector('input.goal:not(:disabled)');
+  if (first) { first.focus(); first.select(); }
+};
 el('lib-view').addEventListener('change', event => {
-  const target = event.target;
-  if (target.matches('select[data-berth]')) { L.selection[target.dataset.berth] = target.value; render(); }
-  if (target.id === 'lib-step') go(target.value);
+  if (event.target.id === 'lib-step') { go(event.target.value); el('lib-step').focus(); }
 });
 el('lib-view').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
-  if (button.id === 'lib-start') start();
-  else if (button.id === 'lib-real') { L.selection = realSelection(); render(); }
-  else if (button.id === 'lib-new') {
-    if (!confirm('Começar uma nova simulação? Os placares e sorteios atuais serão apagados.')) return;
-    L.started = false; L.scores = {}; L.pens = {}; L.r16 = null; L.e = []; L.c = []; L.groups = [];
+  if (button.dataset.step !== undefined) { go(button.dataset.step); el('lib-nav').querySelector('button[aria-label="' + button.getAttribute('aria-label') + '"]')?.focus(); }
+  else if (button.dataset.phase) {
+    L.leg[button.dataset.phase] = Number(button.dataset.leg);
     render();
-  } else if (button.dataset.go) go(button.dataset.go);
-  else if (button.dataset.step !== undefined && button.closest('#lib-nav')) go(button.dataset.step);
-  else if (button.dataset.redraw) {
+    el('lib-pnav-' + button.dataset.phase).querySelector('button:not(:disabled)')?.focus();
+  } else if (button.dataset.redraw) {
     const stage = button.dataset.redraw;
     if (stage === 'E') drawFirstStage(); else if (stage === 'C') drawSecondStage();
     else if (stage === 'R') { drawGroups(); L.r16 = null; } else if (stage === 'O') drawRoundOf16();
+    shapes = {};
     render();
-  } else if (button.id === 'lib-clear-step') {
-    lastFixturesShape = '';
-    el('lib-fixtures').querySelectorAll('input.goal').forEach(field => {
+  } else if (button.dataset.clear) {
+    const box = el('lib-fix-' + button.dataset.clear);
+    box.querySelectorAll('input.goal').forEach(field => {
       if (field.dataset.k) delete L.scores[field.dataset.k];
       if (field.dataset.pen) delete L.pens[field.dataset.pen];
     });
-    if (L.step.startsWith('R:') || L.step.startsWith('O:')) {
-      if (!overallSeeds() && !hasScores(stageScoreKeys.O())) L.r16 = null;
-    }
+    if (!overallSeeds() && !hasScores(stageScoreKeys.O())) L.r16 = null;
+    shapes = {};
     render();
   }
 });
@@ -615,35 +605,45 @@ el('lib-scores').addEventListener('input', event => {
   render(field.dataset.pen ? 'input[data-pen="' + key + '"][data-s="' + field.dataset.s + '"]'
     : 'input[data-k="' + key + '"][data-s="' + field.dataset.s + '"]');
 });
-// Enter no placar do visitante passa para o próximo campo; no fim, para a próxima etapa.
+// Enter no placar do visitante passa para o próximo campo. No fim da ida vai para a volta;
+// no fim da volta, para a fase seguinte (ou para a próxima etapa).
 el('lib-scores').addEventListener('keydown', event => {
   const field = event.target;
   if (event.key !== 'Enter' || event.isComposing || !field.matches('input.goal[data-s="1"]')) return;
   event.preventDefault();
   if (event.repeat) return;
-  const fields = [...el('lib-fixtures').querySelectorAll('input.goal:not(:disabled)')];
+  const box = field.closest('.lib-fixtures');
+  const fields = [...box.querySelectorAll('input.goal:not(:disabled)')];
   const next = fields[fields.indexOf(field) + 1];
   if (next) { next.focus(); next.select(); return; }
+  if (L.step === 'pre') {
+    const prefix = box.id.slice(-1);
+    if (L.leg[prefix] === 1) { L.leg[prefix] = 2; render(); focusFirst(el('lib-fix-' + prefix)); return; }
+    const following = PHASES[PHASES.findIndex(([p]) => p === prefix) + 1];
+    if (following) { L.leg[following[0]] = 1; render(); focusFirst(el('lib-fix-' + following[0])); return; }
+  }
   const index = STEPS.findIndex(([id]) => id === L.step);
   if (!STEPS[index + 1]) return;
-  L.step = STEPS[index + 1][0];
-  render();
-  const first = el('lib-fixtures').querySelector('input.goal:not(:disabled)');
-  if (first) { first.focus(); first.select(); }
+  go(STEPS[index + 1][0]);
+  focusFirst(el('lib-fix-main'));
 });
 el('lib-scores').addEventListener('submit', event => event.preventDefault());
 
 // Troca entre Brasileirão e Libertadores.
+let shown = false;
 function showCompetition(name) {
   const lib = name === 'lib';
   el('tab-brasileirao').setAttribute('aria-pressed', String(!lib));
   el('tab-libertadores').setAttribute('aria-pressed', String(lib));
   el('brasileirao-view').hidden = lib;
   el('lib-view').hidden = !lib;
-  if (lib) render();
+  if (lib && !shown) { shown = true; render(); }
 }
 el('tab-brasileirao').onclick = () => showCompetition('br');
 el('tab-libertadores').onclick = () => showCompetition('lib');
+
+// Já começa com os 47 classificados reais e os sorteios feitos.
+start();
 
 // Usado pelos testes.
 window.__libertadores = {L, CLUBS, BERTHS, COUNTRIES, ties, tieResult, groupTable, overallSeeds, tieSides, resolve, render, start,
