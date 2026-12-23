@@ -8,12 +8,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
+<script>if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('is-app');</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Simulador2027">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="silon-filho.png" alt="" width="112" height="111"><span>Simulador2027</span></div>
 <main>
 <div class="theme-bar"><h1 class="site-title divisions"><span class="site-name">Brasileirão2027</span></h1><button type="button" id="install-app" aria-label="Instalar app" title="Instalar app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7m0 0-3-3m3 3 3-3M10 18.5h4"/></svg></button><button type="button" id="clear-all-mobile" aria-label="Limpar tudo" title="Limpar tudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13M10.5 10.5v6M13.5 10.5v6"/></svg></button><button type="button" id="share-table" aria-label="Compartilhar tabela" title="Compartilhar tabela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><a class="profile-link" href="https://github.com/silonfilho" target="_blank" rel="noopener" aria-label="Silon Filho no GitHub (abre em nova aba)"><img src="silon-filho.png" alt="" width="36" height="36"></a><button type="button" id="tema" aria-label="Ativar modo claro" title="Ativar modo claro"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.7 4.2a9 9 0 1 1 0 15.6 9.4 9.4 0 0 0 0-15.6Z"/></svg></button></div>
 <div class="grid">
@@ -163,7 +165,8 @@ function drawTable() {
   drawRoundNavigation();
   $('table').innerHTML = rows.map((r,k) => {
     const [,color,zoneLabel] = zone(k+1);
-    return '<tr data-id="'+r.id+'"><td class="pos" style="--zone:var(--'+color+')" title="'+zoneLabel+'">'+(k+1)+'</td><th scope="row"><span class="team-name">'+clubCrest(r.id,18,18)+'<span>'+r.name+'</span></span></th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
+    const zoneEnd = k < rows.length-1 && zone(k+2)[1] !== color;
+    return '<tr data-id="'+r.id+'"'+(zoneEnd?' class="zone-end"':'')+'><td class="pos" style="--zone:var(--'+color+')" title="'+zoneLabel+'">'+(k+1)+'</td><th scope="row"><span class="team-name">'+clubCrest(r.id,18,18)+'<span>'+r.name+'</span></span></th>'+['p','j','v','sg'].map(key=>'<td>'+r[key]+'</td>').join('')+percentageCell(r)+formCell(r.form)+'</tr>';
   }).join('');
   afterDraw.forEach(fn => fn(rows));
 }
@@ -451,6 +454,18 @@ render();
 </script>
 <script src="zonas.js"></script>
 <script src="celular.js"></script>
+<script>
+// Tela de abertura do app instalado: a logo aparece por um instante e some suavemente.
+(() => {
+  const splash = document.getElementById('splash');
+  if (!document.documentElement.classList.contains('is-app')) { splash.remove(); return; }
+  const hide = () => setTimeout(() => {
+    splash.classList.add('is-leaving');
+    splash.addEventListener('animationend', () => splash.remove(), {once: true});
+  }, 650);
+  if (document.readyState === 'complete') hide(); else addEventListener('load', hide, {once: true});
+})();
+</script>
 <script>
 // App instalável: service worker (funciona sem internet) e botão "Instalar".
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

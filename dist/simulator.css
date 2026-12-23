@@ -69,17 +69,17 @@ thead th { height: 32px; color: var(--muted); font-size: 9px; font-weight: 400; 
 #standings, tbody .pos { padding-left: 14px; text-align: left; }
 .rank-col { width: 8.6%; }
 .stat-col { width: 8%; }
-.form-col { width: 58px; }
+.form-col { width: 64px; }
 tbody th { font-size: 13px; font-weight: 400; text-align: left; }
 tbody .pos { color: var(--zone); font-size: 13px; }
 tbody td:nth-child(odd):not(.pos, .form-cell) { background: var(--band); }
 tbody td:nth-child(3) { font-weight: 700; }
-.form-dots { display: inline-flex; gap: 2px; vertical-align: middle; }
-.form-dot { display: grid; place-items: center; width: 11px; height: 11px; border-radius: 50%; font-size: 8px; font-weight: 700; color: var(--muted); background: var(--band); }
+.form-dots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.form-dot { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 9px; font-weight: 700; line-height: 1; color: var(--muted); background: var(--band); }
 .form-dot[data-result] { color: white; }
-.form-dot[data-result="V"] { background: #106f2d; }
-.form-dot[data-result="E"] { background: #62686d; }
-.form-dot[data-result="D"] { background: #b52a36; }
+.form-dot[data-result="V"] { background: #12873a; }
+.form-dot[data-result="E"] { background: #8a9095; }
+.form-dot[data-result="D"] { background: #d0323f; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0 2px; color: var(--muted); font-size: 10px; }
 .legend span { display: inline-flex; align-items: center; white-space: nowrap; }
@@ -165,7 +165,9 @@ input.goal { width: 100%; min-width: 0; height: var(--score-height, 23px); paddi
   .matches { grid-row: 1; }
   tbody th { white-space: normal; overflow-wrap: anywhere; }
   #standings, tbody .pos { padding-left: 7px; }
-  .form-col { width: 45px; }
+  .form-col { width: 52px; }
+  .form-dots { gap: 2px; }
+  .form-dot { width: 13px; height: 13px; font-size: 8px; }
 }
 
 /* Barrinha colorida da zona ao lado da posição */
@@ -305,3 +307,19 @@ tbody tr.is-moving { position: relative; z-index: 1; }
 
 #install-title { margin: 0 0 12px; font-size: 16px; line-height: 20px; }
 #install-dialog p { margin: 0; color: #444; font-size: 14px; line-height: 20px; }
+
+/* Linha entre as zonas da tabela (depois do 4º, 5º, 11º e 16º) */
+tbody tr.zone-end > * { border-bottom: 1.5px solid var(--heading-rule); }
+html[data-tema="escuro"] .form-dot[data-result="V"] { background: #1f9e4b; }
+html[data-tema="escuro"] .form-dot[data-result="E"] { background: #5c6166; }
+html[data-tema="escuro"] .form-dot[data-result="D"] { background: #d63b48; }
+
+/* Tela de abertura do app instalado */
+#splash { display: none; }
+.is-app #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--paper); }
+#splash img { width: 112px; height: auto; animation: splash-in .5s cubic-bezier(.2, .8, .3, 1.2) both; }
+#splash span { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .04em; animation: splash-in .5s .12s ease-out both; }
+#splash.is-leaving { animation: splash-out .35s ease-in forwards; }
+@keyframes splash-in { from { opacity: 0; transform: scale(.85); } }
+@keyframes splash-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #splash img, #splash span { animation: none; } #splash.is-leaving { animation-duration: .01s; } }
