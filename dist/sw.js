@@ -1,9 +1,9 @@
 // Service worker do Simulador2027: deixa o site abrir como app e funcionar sem internet.
 // Sempre tenta a rede primeiro (para pegar a versão nova assim que publicada) e usa a
 // cópia guardada só quando estiver sem conexão.
-const CACHE = 'simulador2027-v3';
+const CACHE = 'simulador2027-v4';
 const CORE = [
-  './', 'index.html', 'simulator.css', 'serie-a.js', 'zonas.js', 'celular.js', 'manifest.webmanifest',
+  './', 'index.html', 'simulator.css', 'serie-a.js', 'zonas.js', 'celular.js', 'campanha.js', 'manifest.webmanifest',
   'favicon.png', 'silon-filho.png', 'icone-192.png', 'icone-512.png', 'manrope-600.woff2',
   'escudos/atletico-mg.png', 'escudos/atletico-pr.webp', 'escudos/bahia.png', 'escudos/bragantino.png',
   'escudos/corinthians.png', 'escudos/coritiba.png', 'escudos/cruzeiro.png', 'escudos/flamengo.png',

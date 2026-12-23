@@ -36,6 +36,8 @@ O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, p
 - Imagem da classificação para compartilhar, pelo ícone no topo;
 - No celular, aba de simulação que sobe de baixo, com botões de +/−, placares rápidos e a classificação compacta mostrando cada time do jogo com quem está acima e abaixo dele;
 - No celular, resumo das zonas com os escudos, que entram e saem com animação;
+- Campanha de cada clube ao tocar no time: posição rodada a rodada, próximos jogos e resultados;
+- Etiquetas de "Campeão" e "Rebaixado" quando o resultado já é matemático;
 - Alternância entre os modos claro e escuro;
 - Pode ser instalado no celular como aplicativo e abre mesmo sem internet.
 
