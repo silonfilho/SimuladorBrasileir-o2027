@@ -287,8 +287,31 @@ tbody tr.is-moving { position: relative; z-index: 1; }
   .sheet-x { color: var(--muted); font-size: 20px; text-align: center; }
 
   /* Classificação compacta enquanto simula */
-  .sheet-is-open #table tr:not(.is-near) { display: none; }
-  .sheet-is-open #table tr.is-gap > * { border-top: 6px solid var(--paper); }
+  .sheet-is-open .standings-panel .scroll { display: none; }
+  .sheet-is-open .duel { display: grid; }
+  .duel { display: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; padding-top: 4px; }
+  .duel-card { min-width: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .duel-head { margin: 0; padding: 5px 10px 4px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--rule); }
+  .duel ol { margin: 0; padding: 0; list-style: none; }
+  .duel-row { display: grid; grid-template-columns: 18px 18px minmax(0, 1fr) auto; align-items: center; gap: 6px; height: var(--compact-row, 27px); padding: 0 9px 0 7px; border-left: 3px solid var(--zone, transparent); font-size: 13px; }
+  .duel-row + .duel-row { border-top: 1px solid var(--rule); }
+  .duel-row img { width: 18px; height: 18px; object-fit: contain; }
+  .duel-pos { color: var(--zone, var(--muted)); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+  .duel-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .duel-pts { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .duel-row:not(.is-team) { color: var(--muted); }
+  .duel-row:not(.is-team) img { opacity: .75; }
+  .duel-row.is-team { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 700; }
+  .duel-row.is-team .duel-pts { color: var(--accent); }
+  .duel-x { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--band); color: var(--muted); font-size: 13px; }
+  @media (max-width: 400px) {
+    .duel { gap: 4px; }
+    .duel-x { width: 16px; height: 16px; font-size: 11px; }
+    .duel-row { grid-template-columns: 14px 16px minmax(0, 1fr) auto; gap: 4px; padding: 0 6px 0 4px; font-size: 12px; letter-spacing: -.01em; }
+    .duel-row img { width: 16px; height: 16px; }
+    .duel-pos { font-size: 11px; }
+    .duel-head { padding-left: 7px; }
+  }
   .sheet-is-open .legend { display: none; }
   /* Escudos das zonas também na tabela compacta: uma linha por zona */
   .sheet-is-open .zone-summary { gap: 3px; padding-top: 8px; }

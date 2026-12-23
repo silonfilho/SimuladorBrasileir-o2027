@@ -88,30 +88,49 @@ function drawGame() {
 // Classificação compacta enquanto a aba está aberta: só os clubes do jogo, cada um com
 // quem está logo acima e logo abaixo. Quem entra no recorte aparece com animação.
 let shownRows = new Set();
+// Enquanto simula: dois cartões lado a lado ("duelo"), um para cada clube do jogo, com o
+// clube, quem está logo acima e quem está logo abaixo na classificação.
 function compactTable() {
-  const rows = [...$('table').querySelectorAll('tr[data-id]')];
+  const duel = $('duel');
   if (sheet.hidden) {
-    rows.forEach(row => row.classList.remove('is-near', 'is-gap'));
+    duel.innerHTML = '';
     shownRows = new Set();
     return;
   }
+  const rows = [...$('table').querySelectorAll('tr[data-id]')];
   const teams = schedule[state.round][matchAt(current)].map(String);
-  const near = new Set();
-  rows.forEach((row, index) => {
-    if (!teams.includes(row.dataset.id)) return;
+  const nextShown = new Set();
+  const lastPos = new Map([...duel.querySelectorAll('.duel-row.is-team')].map(row => [row.dataset.key, row.dataset.pos]));
+  duel.innerHTML = teams.map((team, slot) => {
+    const index = rows.findIndex(row => row.dataset.id === team);
     const start = Math.max(0, Math.min(rows.length - 3, index - 1));
-    for (let k = start; k < start + 3; k++) near.add(k);
-  });
-  rows.forEach((row, index) => {
-    const isNear = near.has(index);
-    row.classList.toggle('is-near', isNear);
-    // Linha separando os dois recortes quando eles não são vizinhos.
-    row.classList.toggle('is-gap', isNear && index > 0 && !near.has(index - 1) && [...near].some(k => k < index));
-    if (isNear && !shownRows.has(row.dataset.id) && shownRows.size && motion()) {
-      row.animate([{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'ease-out'});
-    }
-  });
-  shownRows = new Set(rows.filter(row => row.classList.contains('is-near')).map(row => row.dataset.id));
+    const lines = rows.slice(start, start + 3).map((row, k) => {
+      const id = row.dataset.id, pos = start + k + 1;
+      const key = slot + ':' + id;
+      nextShown.add(key);
+      const name = row.querySelector('.team-name > span').textContent;
+      const points = row.children[2].textContent;
+      const zoneColor = row.querySelector('.pos').style.getPropertyValue('--zone');
+      return '<li class="duel-row' + (id === team ? ' is-team' : '') + '" data-key="' + key + '" data-pos="' + pos + '" style="--zone:' + zoneColor + '">' +
+        '<span class="duel-pos">' + pos + '</span>' + clubCrest(Number(id), 18, 18) +
+        '<span class="duel-name">' + name + '</span><b class="duel-pts">' + points + '</b></li>';
+    }).join('');
+    return '<section class="duel-card" aria-label="' + clubs[team][0] + ' na classificação">' +
+      '<h3 class="duel-head">' + (slot ? 'Visitante' : 'Mandante') + '</h3><ol>' + lines + '</ol></section>';
+  }).join('<span class="duel-x" aria-hidden="true">×</span>');
+  if (motion() && shownRows.size) {
+    duel.querySelectorAll('.duel-row').forEach(row => {
+      if (!shownRows.has(row.dataset.key)) {
+        row.animate([{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], {duration: 380, easing: 'ease-out'});
+      }
+      const before = lastPos.get(row.dataset.key);
+      if (row.classList.contains('is-team') && before && before !== row.dataset.pos) {
+        const up = Number(row.dataset.pos) < Number(before);
+        row.querySelector('.duel-pos').animate([{color: up ? 'var(--accent)' : 'var(--drop)', transform: 'scale(1.35)'}, {transform: 'none'}], {duration: 650, easing: 'ease-out'});
+      }
+    });
+  }
+  shownRows = nextShown;
 }
 let enterFrom = 0;
 function draw() {
@@ -144,8 +163,7 @@ function fit() {
   const extra = window.innerHeight - natural - contentBottom();
   if (extra > 0) {
     // Sobra espaço: as linhas da classificação crescem (até um limite) para preencher.
-    const rows = $('table').querySelectorAll('tr.is-near').length || 6;
-    setRow(Math.min(46, 27 + Math.floor(extra / rows)));
+    setRow(Math.min(46, 27 + Math.floor(extra / 3)));
   } else {
     for (const row of [24, 21, 19]) {
       setRow(row);
