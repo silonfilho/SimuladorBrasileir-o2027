@@ -23,7 +23,6 @@ O projeto é dedicado à Série A, com a tabela oficial de jogos da temporada, p
 ## ⚙️ Funcionalidades
 
 - Simulação personalizada dos resultados das partidas;
-- Placares salvos no navegador: a simulação continua ao recarregar a página;
 - Atualização automática da classificação em tempo real;
 - Destaque na classificação dos dois clubes do jogo selecionado;
 - Animação dos clubes mudando de posição na tabela;

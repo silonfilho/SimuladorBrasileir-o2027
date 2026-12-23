@@ -103,23 +103,9 @@ const zones = [
 const zone = position => zones.find(([end]) => position <= end);
 // Funções chamadas depois de cada desenho da classificação (resumo das zonas, aba do celular).
 const afterDraw = [];
-// Placares salvos no navegador: continuam lá ao recarregar a página.
-const storeKey = 'simulador2027-placares';
-try {
-  const saved = JSON.parse(localStorage.getItem(storeKey) ?? 'null');
-  if (saved && typeof saved === 'object') {
-    for (const [index, round] of Object.entries(saved.results ?? {})) {
-      const r = Number(index);
-      if (!Number.isInteger(r) || !schedule[r] || !Array.isArray(round) || round.length !== schedule[r].length) continue;
-      if (!round.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(v => v === '' || isGoal(v)))) continue;
-      state.results[r] = round.map(pair => [...pair]);
-    }
-    if (Number.isInteger(saved.round) && schedule[saved.round]) state.round = saved.round;
-  }
-} catch {}
-afterDraw.push(() => {
-  try { localStorage.setItem(storeKey, JSON.stringify({round: state.round, results: state.results})); } catch {}
-});
+// Os placares não ficam salvos: ao recarregar, a simulação recomeça do zero.
+// Apaga o que versões anteriores tinham guardado no navegador.
+try { localStorage.removeItem('simulador2027-placares'); } catch {}
 const serieALegendLabels = {
   liberta: 'Libertadores',
   preliberta: 'Pré-Libertadores',
